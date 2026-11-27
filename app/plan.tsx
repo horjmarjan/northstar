@@ -316,7 +316,7 @@ export default function PlanScreen() {
       <View style={styles.statsRow}>
         <View style={styles.stat}>
           <Text style={styles.statNum}>{milestones.length}</Text>
-          <Text style={styles.statLabel}>Mini-goals</Text>
+          <Text style={styles.statLabel}>Inspired Actions</Text>
         </View>
         <View style={styles.stat}>
           <Text style={styles.statNum}>{allTasks.length}</Text>
