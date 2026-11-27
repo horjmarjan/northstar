@@ -18,15 +18,30 @@ const Redis   = require('ioredis');
 const app = express();
 app.use(express.json({ limit: '2mb' }));
 
-const JWT_SECRET = process.env.JWT_SECRET || 'northstar-dev-secret-change-in-prod';
+const JWT_SECRET = process.env.JWT_SECRET;
 const MAX_USERS  = 100;
+
+// ── Required secrets (no hardcoded fallbacks) ──────────────────────────────
+// Set these in your host's environment (e.g. Railway → Variables):
+//   JWT_SECRET, REDIS_HOST, REDIS_PORT, REDIS_PASSWORD   (REDIS_USER optional)
+const { REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, REDIS_USER } = process.env;
+const missing = [
+  ['JWT_SECRET', JWT_SECRET],
+  ['REDIS_HOST', REDIS_HOST],
+  ['REDIS_PORT', REDIS_PORT],
+  ['REDIS_PASSWORD', REDIS_PASSWORD],
+].filter(([, v]) => !v).map(([k]) => k);
+if (missing.length) {
+  console.error(`FATAL: missing required environment variable(s): ${missing.join(', ')}. Set them in your host's dashboard.`);
+  process.exit(1);
+}
 
 // ── Redis client ───────────────────────────────────────────────────────────
 const redis = new Redis({
-  host: process.env.REDIS_HOST || 'kodama.proxy.rlwy.net',
-  port: parseInt(process.env.REDIS_PORT || '11900'),
-  password: process.env.REDIS_PASSWORD || 'TUUAbbBJbsgDAzVohusexhfAdjUCCbNL',
-  username: process.env.REDIS_USER || 'default',
+  host: REDIS_HOST,
+  port: parseInt(REDIS_PORT, 10),
+  password: REDIS_PASSWORD,
+  username: REDIS_USER || 'default',
   maxRetriesPerRequest: 3,
   retryStrategy: (times) => Math.min(times * 100, 2000),
 });
