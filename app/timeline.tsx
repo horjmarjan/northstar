@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getNorthStar, getMilestones } from '../lib/storage';
 import { NorthStar, Milestone } from '../lib/types';
 import { colors, radius, spacing } from '../lib/theme';
+import { Icon } from '../components/Icon';
 
 function milestoneStatus(m: Milestone): 'done' | 'active' | 'future' {
   if (m.completed) return 'done';
@@ -34,7 +35,7 @@ export default function TimelineScreen() {
       {/* Overall progress */}
       {northStar && (
         <View style={styles.heroCard}>
-          <Text style={styles.heroLabel}>★  NORTH STAR</Text>
+          <Text style={styles.heroLabel}><Icon name="star" style={styles.heroLabel} />  NORTH STAR</Text>
           <Text style={styles.heroGoal}>{northStar.goal}</Text>
           <View style={styles.heroProgressRow}>
             <View style={styles.heroBar}>
@@ -64,8 +65,8 @@ export default function TimelineScreen() {
             {/* Left: connector + dot */}
             <View style={styles.connectorCol}>
               <View style={[styles.dot, { backgroundColor: dotColor, borderColor: dotColor }]}>
-                {status === 'done' && <Text style={styles.dotCheck}>✓</Text>}
-                {status === 'active' && <Text style={styles.dotActive}>●</Text>}
+                {status === 'done' && <Icon name="check" style={styles.dotCheck} />}
+                {status === 'active' && <Icon name="dot" style={styles.dotActive} />}
                 {status === 'future' && <Text style={styles.dotNum}>{i + 1}</Text>}
               </View>
               {!isLast && <View style={[styles.line, { backgroundColor: lineColor }]} />}

@@ -16,6 +16,7 @@ import { Supporter, NorthStar } from '../lib/types';
 import { colors, radius, spacing } from '../lib/theme';
 import { API } from '../lib/apiUrl';
 import { getToken } from '../lib/auth';
+import { Icon } from '../components/Icon';
 
 function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');
@@ -192,7 +193,7 @@ export default function SupportersScreen() {
                     )}
                   </Pressable>
                   <Pressable onPress={() => removeSupporter(s.id)}>
-                    <Text style={styles.removeBtn}>✕</Text>
+                    <Icon name="close" style={styles.removeBtn} />
                   </Pressable>
                 </View>
               </View>
@@ -202,7 +203,7 @@ export default function SupportersScreen() {
 
         {supporters.length === 0 && (
           <View style={styles.emptyCircle}>
-            <Text style={styles.emptyIcon}>👥</Text>
+            <Icon name="people" style={styles.emptyIcon} />
             <Text style={styles.emptyText}>Add someone who'll cheer you on</Text>
           </View>
         )}

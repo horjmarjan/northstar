@@ -13,6 +13,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { getMilestones, saveMilestones, getActiveNorthStarId } from '../lib/storage';
 import { Milestone, Task } from '../lib/types';
 import { colors, radius, spacing } from '../lib/theme';
+import { Icon } from '../components/Icon';
 
 export default function MilestoneDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -136,11 +137,11 @@ export default function MilestoneDetailScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backBtnText}>← Back</Text>
+          <Text style={styles.backBtnText}><Icon name="back" style={styles.backBtnText} /> Back</Text>
         </Pressable>
         {isComplete ? (
           <View style={styles.completeBadge}>
-            <Text style={styles.completeBadgeText}>✓ Complete</Text>
+            <Text style={styles.completeBadgeText}><Icon name="check" style={styles.completeBadgeText} /> Complete</Text>
           </View>
         ) : (
           <Text style={styles.savedLabel}>{saved ? '✓ Saved' : ''}</Text>
@@ -221,7 +222,7 @@ export default function MilestoneDetailScreen() {
                   style={[styles.checkbox, task.completed && styles.checkboxDone]}
                   onPress={() => toggleTask(task.id)}
                 >
-                  {task.completed && <Text style={styles.checkmark}>✓</Text>}
+                  {task.completed && <Icon name="check" style={styles.checkmark} />}
                 </Pressable>
                 <Text
                   style={[styles.taskTitle, task.completed && styles.taskTitleDone]}
@@ -230,7 +231,7 @@ export default function MilestoneDetailScreen() {
                   {task.title}
                 </Text>
                 <Pressable style={styles.deleteTaskBtn} onPress={() => deleteTask(task.id)}>
-                  <Text style={styles.deleteTaskBtnText}>✕</Text>
+                  <Icon name="close" style={styles.deleteTaskBtnText} />
                 </Pressable>
               </View>
             ))}

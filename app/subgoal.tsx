@@ -13,6 +13,7 @@ import { getMilestones, saveMilestones, getActiveNorthStarId } from '../lib/stor
 import { Milestone, SubGoal, Task } from '../lib/types';
 import { TaskItem } from '../components/TaskItem';
 import { colors, radius, spacing } from '../lib/theme';
+import { Icon } from '../components/Icon';
 
 export default function SubGoalScreen() {
   const { milestoneId, subGoalId } = useLocalSearchParams<{ milestoneId: string; subGoalId: string }>();
@@ -163,7 +164,7 @@ export default function SubGoalScreen() {
 
       {/* Title */}
       <View style={styles.titleCard}>
-        <Text style={styles.titleLabel}>◆  SUB-GOAL</Text>
+        <Text style={styles.titleLabel}><Icon name="subGoal" style={styles.titleLabel} />  SUB-GOAL</Text>
         {editingTitle ? (
           <TextInput
             style={styles.titleInput}
@@ -176,7 +177,7 @@ export default function SubGoalScreen() {
           />
         ) : (
           <Pressable onPress={() => { setTitleDraft(subGoal.title); setEditingTitle(true); }}>
-            <Text style={styles.titleText}>{subGoal.title}  <Text style={styles.editHint}>✎</Text></Text>
+            <Text style={styles.titleText}>{subGoal.title}  <Icon name="edit" style={styles.editHint} /></Text>
           </Pressable>
         )}
 

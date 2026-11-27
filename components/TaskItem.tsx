@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../lib/theme';
+import { Icon } from './Icon';
 
 interface Props {
   title: string;
@@ -35,16 +36,16 @@ export function TaskItem({ title, completed, isFirst, isLast, onToggle, onEdit, 
         {/* Reorder arrows */}
         <View style={styles.arrowCol}>
           <Pressable onPress={onMoveUp} disabled={isFirst} style={[styles.arrowBtn, isFirst && styles.arrowDisabled]}>
-            <Text style={styles.arrowText}>▲</Text>
+            <Icon name="up" style={styles.arrowText} />
           </Pressable>
           <Pressable onPress={onMoveDown} disabled={isLast} style={[styles.arrowBtn, isLast && styles.arrowDisabled]}>
-            <Text style={styles.arrowText}>▼</Text>
+            <Icon name="down" style={styles.arrowText} />
           </Pressable>
         </View>
 
         {/* Checkbox */}
         <Pressable style={[styles.check, completed && styles.checkDone]} onPress={onToggle}>
-          {completed && <Text style={styles.checkMark}>✓</Text>}
+          {completed && <Icon name="check" style={styles.checkMark} />}
         </Pressable>
 
         {/* Title */}
@@ -52,10 +53,10 @@ export function TaskItem({ title, completed, isFirst, isLast, onToggle, onEdit, 
 
         {/* Edit + delete */}
         <Pressable onPress={openEdit} style={styles.iconBtn}>
-          <Text style={styles.editIcon}>✎</Text>
+          <Icon name="edit" style={styles.editIcon} />
         </Pressable>
         <Pressable onPress={onDelete} style={styles.iconBtn}>
-          <Text style={styles.deleteIcon}>✕</Text>
+          <Icon name="close" style={styles.deleteIcon} />
         </Pressable>
       </View>
 

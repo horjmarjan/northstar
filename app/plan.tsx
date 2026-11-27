@@ -21,8 +21,9 @@ import {
 import { getToken } from '../lib/auth';
 import { Milestone, NorthStar } from '../lib/types';
 import { MilestoneCard } from '../components/MilestoneCard';
-import { colors, gradients, radius, spacing } from '../lib/theme';
+import { colors, gradients, radius, spacing, logo } from '../lib/theme';
 import { API } from '../lib/apiUrl';
+import { Icon } from '../components/Icon';
 
 export default function PlanScreen() {
   const [allNorthStars, setAllNorthStars] = useState<NorthStar[]>([]);
@@ -279,7 +280,7 @@ export default function PlanScreen() {
             <Text style={styles.goalBannerText} numberOfLines={2}>{northStar.goal}</Text>
           </View>
           <View style={styles.goalBannerRight}>
-            <Text style={styles.goalBannerBack}>⌂</Text>
+            <Icon name="home" style={styles.goalBannerBack} />
             <Text style={styles.goalBannerBackLabel}>Home</Text>
           </View>
         </Pressable>
@@ -330,7 +331,7 @@ export default function PlanScreen() {
       <View style={styles.hintRow}>
         <Text style={styles.hint}>Tap a goal above to switch  ·  tap ✎ to edit</Text>
         <Pressable style={styles.timelineBtn} onPress={() => router.push('/timeline')}>
-          <Text style={styles.timelineBtnText}>◷ Timeline</Text>
+          <Text style={styles.timelineBtnText}><Icon name="timeline" style={styles.timelineBtnText} /> Timeline</Text>
         </Pressable>
       </View>
 
@@ -348,7 +349,7 @@ export default function PlanScreen() {
             style={styles.focusBanner}
           >
             <View style={styles.focusBannerLeft}>
-              <Text style={styles.focusBannerLabel}>◎  FOCUS MODE</Text>
+              <Text style={styles.focusBannerLabel}><Icon name="focus" style={styles.focusBannerLabel} />  FOCUS MODE</Text>
               <Text style={styles.focusBannerTitle} numberOfLines={1}>{locked.title}</Text>
               {total > 0 && <Text style={styles.focusBannerMeta}>{done} of {total} tasks done</Text>}
             </View>
@@ -465,7 +466,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: colors.primary + '55',
     alignItems: 'center', justifyContent: 'center',
   },
-  goalBannerLogoIcon: { width: 40, height: 40 },
+  goalBannerLogoIcon: { width: logo.planBanner, height: logo.planBanner },
   goalBannerCenter: { flex: 1 },
   goalBannerLabel: { color: colors.primary, fontSize: 10, fontWeight: '800', letterSpacing: 2, marginBottom: 4, opacity: 0.8 },
   goalBannerText: { color: colors.text, fontSize: 16, fontWeight: '700', lineHeight: 22 },

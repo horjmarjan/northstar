@@ -31,8 +31,9 @@ import {
 import { isLoggedIn, restoreSession, clearSession, getUsername, getToken } from '../lib/auth';
 import { API } from '../lib/apiUrl';
 import { NorthStar, Milestone } from '../lib/types';
-import { colors, gradients, spacing, radius } from '../lib/theme';
+import { colors, gradients, spacing, radius, logo, accentFor, tint } from '../lib/theme';
 import { DatePickerModal } from '../components/DatePickerModal';
+import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
 const BUILD_VERSION = 'edit-goal-image-2026-06-22';
@@ -55,7 +56,7 @@ function confirmReset(onConfirm: () => void) {
 }
 
 // ─── Bullseye with arrow icon ─────────────────────────────────────────────
-function BullseyeArrow({ size = 44, color = '#C9884A' }: { size?: number; color?: string }) {
+function BullseyeArrow({ size = 44, color = colors.blue }: { size?: number; color?: string }) {
   const r = size / 2;
   const totalWidth = size + size * 0.58;
   return (
@@ -344,7 +345,7 @@ export default function HomeScreen() {
               <View style={styles.nsCardHeader}>
                 <Text style={styles.nsLabel}>YOUR NORTH STAR</Text>
                 <Pressable style={styles.editBtn} onPress={openEdit}>
-                  <Text style={styles.editBtnText}>✎  Edit</Text>
+                  <Text style={styles.editBtnText}><Icon name="edit" style={styles.editBtnText} />  Edit</Text>
                 </Pressable>
               </View>
 
@@ -354,11 +355,11 @@ export default function HomeScreen() {
                     <Image source={{ uri: goalImage }} style={styles.goalImage} resizeMode="cover" />
                   ) : (
                     <View style={styles.goalImagePlaceholder}>
-                      <Text style={styles.goalImagePlaceholderText}>✦</Text>
+                      <Icon name="star" style={styles.goalImagePlaceholderText} />
                     </View>
                   )}
                   <View style={styles.goalImageEditBadge}>
-                    <Text style={styles.goalImageEditText}>✎</Text>
+                    <Icon name="edit" style={styles.goalImageEditText} />
                   </View>
                 </Pressable>
                 <View style={styles.nsGoalTextBlock}>
@@ -368,7 +369,7 @@ export default function HomeScreen() {
               </View>
 
               <Pressable style={styles.dateRow} onPress={() => setShowDatePicker(true)}>
-                <Text style={styles.dateIcon}>◎</Text>
+                <Icon name="calendar" style={styles.dateIcon} />
                 <Text style={styles.dateText}>
                   {northStar.targetDate ? `Target: ${northStar.targetDate}` : 'Set a target date'}
                 </Text>
@@ -409,7 +410,7 @@ export default function HomeScreen() {
                   end={{ x: 1, y: 1 }}
                   style={styles.lockInCard}
                 >
-                  <Text style={styles.lockInLabel}>◎  FOCUS MODE</Text>
+                  <Text style={styles.lockInLabel}><Icon name="focus" style={styles.lockInLabel} />  FOCUS MODE</Text>
                   <Text style={styles.lockInTitle}>{lockedIn.title}</Text>
                   {lockedIn.description ? (
                     <Text style={styles.lockInDesc}>{lockedIn.description}</Text>
@@ -425,7 +426,7 @@ export default function HomeScreen() {
               </Pressable>
             ) : (
               <Pressable style={styles.lockInEmpty} onPress={() => router.push('/plan')}>
-                <Text style={styles.lockInEmptyIcon}>◎</Text>
+                <Icon name="focus" style={styles.lockInEmptyIcon} />
                 <Text style={styles.lockInEmptyText}>Enter Focus Mode</Text>
                 <Text style={styles.lockInEmptySub}>Zero in on one mini-goal at a time — go to the Action Plan to set your focus</Text>
               </Pressable>
@@ -433,16 +434,25 @@ export default function HomeScreen() {
 
             {/* ── Action buttons ───────────────────────────────────────────── */}
             <View style={styles.actions}>
-              <Pressable style={styles.actionBtn} onPress={() => router.push('/plan')}>
-                <Text style={styles.actionIcon}>📋</Text>
+              <Pressable
+                style={[styles.actionBtn, { backgroundColor: tint(accentFor(0)), borderColor: tint(accentFor(0), '44') }]}
+                onPress={() => router.push('/plan')}
+              >
+                <Icon name="plan" style={[styles.actionIcon, { color: accentFor(0) }]} />
                 <Text style={styles.actionLabel}>View Plan</Text>
               </Pressable>
-              <Pressable style={styles.actionBtn} onPress={() => router.push('/supporters')}>
-                <Text style={styles.actionIcon}>💬</Text>
+              <Pressable
+                style={[styles.actionBtn, { backgroundColor: tint(accentFor(1)), borderColor: tint(accentFor(1), '44') }]}
+                onPress={() => router.push('/supporters')}
+              >
+                <Icon name="supporters" style={[styles.actionIcon, { color: accentFor(1) }]} />
                 <Text style={styles.actionLabel}>Supporters</Text>
               </Pressable>
-              <Pressable style={styles.actionBtn} onPress={() => router.push('/timeline')}>
-                <Text style={[styles.actionIcon, styles.actionIconTeal]}>◷</Text>
+              <Pressable
+                style={[styles.actionBtn, { backgroundColor: tint(accentFor(2)), borderColor: tint(accentFor(2), '44') }]}
+                onPress={() => router.push('/timeline')}
+              >
+                <Icon name="timeline" style={[styles.actionIcon, { color: accentFor(2) }]} />
                 <Text style={styles.actionLabel}>Timeline</Text>
               </Pressable>
             </View>
@@ -455,7 +465,7 @@ export default function HomeScreen() {
                   Map the people, places & behaviors that shape your life — then make one conscious shift.
                 </Text>
               </View>
-              <Text style={styles.sevensArrow}>→</Text>
+              <Icon name="forward" style={styles.sevensArrow} />
             </Pressable>
           </>
         ) : null}
@@ -520,7 +530,7 @@ export default function HomeScreen() {
         <Animated.View style={[styles.splash, { opacity: splashOpacity }]} pointerEvents="none">
           <Image source={require('../assets/north_star_logo.png')} style={styles.splashLogo} resizeMode="contain" />
           <View style={styles.splashQuoteBlock}>
-            <BullseyeArrow size={42} color="#C9884A" />
+            <BullseyeArrow size={42} color={colors.blue} />
             <Text style={styles.splashQuote}>A goal without a plan is just a dream.</Text>
           </View>
         </Animated.View>
@@ -533,7 +543,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingTop: spacing.xxl + spacing.xl },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
-  logoSpin: { width: 200, height: 200, opacity: 0.8 },
+  logoSpin: { width: logo.loading, height: logo.loading, opacity: 0.8 },
 
   // North Star switcher
   nsSwitcher: { flexGrow: 0, marginBottom: spacing.md },
@@ -584,8 +594,8 @@ const styles = StyleSheet.create({
   dateText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
   progressBar: { flex: 1, height: 6, backgroundColor: colors.cardBorder, borderRadius: radius.full, overflow: 'hidden', flexDirection: 'row' },
-  progressFill: { height: 6, backgroundColor: colors.primary, borderRadius: radius.full },
-  progressPct: { color: colors.primary, fontWeight: '700', fontSize: 14, minWidth: 36 },
+  progressFill: { height: 6, backgroundColor: colors.progress, borderRadius: radius.full },
+  progressPct: { color: colors.progress, fontWeight: '700', fontSize: 14, minWidth: 36 },
   progressSub: { color: colors.muted, fontSize: 12 },
   cardDivider: { height: 1, backgroundColor: colors.cardBorder, marginVertical: spacing.md },
   resetText: { color: colors.danger, fontSize: 13, textAlign: 'center' },
@@ -648,7 +658,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'flex-start',
     paddingTop: '18%', zIndex: 100, gap: spacing.lg,
   },
-  splashLogo: { width: 140, height: 140 },
+  splashLogo: { width: logo.splash, height: logo.splash },
   splashQuoteBlock: { alignItems: 'center', paddingHorizontal: spacing.xl, gap: spacing.md },
   splashQuote: { color: colors.text, fontSize: 17, fontWeight: '600', lineHeight: 26, textAlign: 'center', letterSpacing: 0.2 },
 });

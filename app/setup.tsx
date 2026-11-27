@@ -17,8 +17,9 @@ import { router } from 'expo-router';
 import { addNorthStar, saveMilestones } from '../lib/storage';
 import { getToken } from '../lib/auth';
 import { NorthStar } from '../lib/types';
-import { colors, gradients, radius, spacing } from '../lib/theme';
+import { colors, gradients, radius, spacing, logo } from '../lib/theme';
 import { API } from '../lib/apiUrl';
+import { Icon } from '../components/Icon';
 
 export default function SetupScreen() {
   const [goal, setGoal] = useState('');
@@ -165,7 +166,7 @@ export default function SetupScreen() {
             />
             {mg.length > 0 && (
               <Pressable onPress={() => removeMiniGoal(i)} style={styles.clearBtn}>
-                <Text style={styles.clearBtnText}>✕</Text>
+                <Icon name="close" style={styles.clearBtnText} />
               </Pressable>
             )}
           </View>
@@ -223,7 +224,7 @@ export default function SetupScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 120 },
-  logoIcon: { width: 250, height: 250, alignSelf: 'center', marginBottom: spacing.sm },
+  logoIcon: { width: logo.setup, height: logo.setup, alignSelf: 'center', marginBottom: spacing.sm },
 
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '700', marginBottom: spacing.xs },
   sectionSub: { color: colors.muted, fontSize: 13, lineHeight: 18, marginBottom: spacing.md },

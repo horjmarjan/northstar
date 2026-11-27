@@ -13,7 +13,7 @@ import {
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { login, register } from '../lib/auth';
-import { colors, gradients, radius, spacing } from '../lib/theme';
+import { colors, gradients, radius, spacing, logo as logoSize } from '../lib/theme';
 
 export default function LoginScreen() {
   const [mode, setMode]         = useState<'login' | 'register'>('login');
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg, paddingBottom: 60 },
 
   logoArea: { alignItems: 'center', marginBottom: spacing.xl },
-  logo:     { width: 90, height: 90, marginBottom: spacing.sm },
+  logo:     { width: logoSize.login, height: logoSize.login, marginBottom: spacing.sm },
   appName:  { color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: 0.5 },
   tagline:  { color: colors.muted, fontSize: 14, marginTop: 4 },
 
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
   },
 
   errorBox: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: colors.warnBg,
     borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
     borderWidth: 1,
-    borderColor: '#FFD0A0',
+    borderColor: colors.warnBorder,
   },
   errorText: { color: colors.danger, fontSize: 13, fontWeight: '600' },
 

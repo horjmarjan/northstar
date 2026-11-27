@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Milestone } from '../lib/types';
-import { colors, radius, spacing } from '../lib/theme';
+import { colors, radius, spacing, accentFor } from '../lib/theme';
 import { TaskItem } from './TaskItem';
 import { DatePickerModal } from './DatePickerModal';
+import { Icon } from './Icon';
 
 const TASKS_VISIBLE = 3;
 
@@ -66,33 +67,23 @@ export function MilestoneCard({
     setAddingTask(false);
   };
 
-  const submitSubGoal = async (generate: boolean) => {
-    const t = newSubGoalTitle.trim();
-    if (!t) return;
-    setGeneratingSubGoal(true);
-    await onAddSubGoal(milestone.id, t, generate);
-    setNewSubGoalTitle('');
-    setAddingSubGoal(false);
-    setShowSubGoals(true);
-    setGeneratingSubGoal(false);
-  };
-
   return (
     <View style={[
       styles.card,
       milestone.completed && styles.cardDone,
       isLockedIn && styles.cardLockedIn,
       isOnDeck && styles.cardOnDeck,
+      { borderLeftWidth: 4, borderLeftColor: accentFor(index) },
     ]}>
       {/* Locked-in banner */}
       {isLockedIn && (
         <View style={styles.lockedInBanner}>
-          <Text style={styles.lockedInBannerText}>◎  FOCUS MODE</Text>
+          <Text style={styles.lockedInBannerText}><Icon name="focus" style={styles.lockedInBannerText} />  FOCUS MODE</Text>
         </View>
       )}
       {isOnDeck && (
         <View style={styles.onDeckBanner}>
-          <Text style={styles.onDeckBannerText}>⏳  on deck</Text>
+          <Text style={styles.onDeckBannerText}><Icon name="onDeck" style={styles.onDeckBannerText} />  on deck</Text>
         </View>
       )}
 
@@ -100,11 +91,11 @@ export function MilestoneCard({
       <View style={styles.header}>
         <View style={styles.priorityCol}>
           <Pressable onPress={onMoveUp} style={[styles.arrowBtn, index === 0 && styles.arrowOff]} disabled={index === 0}>
-            <Text style={styles.arrowText}>▲</Text>
+            <Icon name="up" style={styles.arrowText} />
           </Pressable>
           <View style={styles.badge}><Text style={styles.badgeNum}>{index + 1}</Text></View>
           <Pressable onPress={onMoveDown} style={[styles.arrowBtn, index === total - 1 && styles.arrowOff]} disabled={index === total - 1}>
-            <Text style={styles.arrowText}>▼</Text>
+            <Icon name="down" style={styles.arrowText} />
           </Pressable>
         </View>
 
@@ -113,7 +104,7 @@ export function MilestoneCard({
             <TextInput style={styles.titleInput} value={titleDraft} onChangeText={setTitleDraft} onBlur={commitTitle} autoFocus maxLength={80} />
           ) : (
             <Pressable onPress={() => { setTitleDraft(milestone.title); setEditingTitle(true); }}>
-              <Text style={styles.title}>{milestone.title}  <Text style={styles.editHint}>✎</Text></Text>
+              <Text style={styles.title}>{milestone.title}  <Icon name="edit" style={styles.editHint} /></Text>
             </Pressable>
           )}
           <Pressable onPress={() => setShowDatePicker(true)}>
@@ -126,10 +117,10 @@ export function MilestoneCard({
         <View style={styles.rightCol}>
           <Text style={[styles.pct, isLockedIn && styles.pctLockedIn]}>{pct}%</Text>
           <Pressable onPress={() => onExpand(milestone.id)} style={styles.iconBtn}>
-            <Text style={styles.expandIcon}>⤢</Text>
+            <Icon name="expand" style={styles.expandIcon} />
           </Pressable>
           <Pressable onPress={() => onDeleteMilestone(milestone.id)} style={styles.iconBtn}>
-            <Text style={styles.deleteIcon}>🗑</Text>
+            <Icon name="trash" style={styles.deleteIcon} />
           </Pressable>
         </View>
       </View>

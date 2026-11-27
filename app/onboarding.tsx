@@ -18,6 +18,7 @@ import { NorthStar, Milestone, Goal } from '../lib/types';
 import { colors, gradients, radius, spacing } from '../lib/theme';
 import { API } from '../lib/apiUrl';
 import { getToken } from '../lib/auth';
+import { Icon } from '../components/Icon';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
@@ -110,7 +111,7 @@ export default function OnboardingScreen() {
     <View style={styles.inlineNav}>
       {step > 0 ? (
         <Pressable style={styles.backBtn} onPress={() => goTo(step - 1)}>
-          <Text style={styles.backBtnText}>← Back</Text>
+          <Text style={styles.backBtnText}><Icon name="back" style={styles.backBtnText} /> Back</Text>
         </Pressable>
       ) : <View />}
       {step < STEPS.length - 1 && (
@@ -153,7 +154,7 @@ export default function OnboardingScreen() {
             <Text style={styles.stepTitle}>What's a North Star?</Text>
 
             <View style={styles.calloutCard}>
-              <Text style={styles.calloutIcon}>✦</Text>
+              <Icon name="star" style={styles.calloutIcon} />
               <Text style={styles.calloutText}>
                 A North Star is <Text style={styles.bold}>who you want to become</Text> or{' '}
                 <Text style={styles.bold}>the life you want to live</Text> — not just something to check off a list.
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
   keyStepNumText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   keyStepInput: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.cardBorder, color: colors.text, fontSize: 15, padding: spacing.sm, paddingHorizontal: spacing.md },
 
-  errorBox: { backgroundColor: '#FFF3E0', borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.md, borderWidth: 1, borderColor: '#FFD0A0' },
+  errorBox: { backgroundColor: colors.warnBg, borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.warnBorder },
   errorText: { color: colors.danger, fontSize: 13, fontWeight: '600' },
 
   generateBtnWrapper: { borderRadius: radius.full, overflow: 'hidden', marginTop: spacing.lg, marginBottom: spacing.sm },
