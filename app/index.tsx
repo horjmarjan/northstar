@@ -35,6 +35,10 @@ import { NorthStar, Milestone } from '../lib/types';
 import { colors, gradients, spacing, radius, logo, accentFor, tint } from '../lib/theme';
 import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
+import { AppMenu } from '../components/AppMenu';
+
+// Nav style to compare: 'bar' (menu bar across top) or 'hamburger' (top-right menu).
+const NAV_VARIANT: 'bar' | 'hamburger' = 'bar';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
 const BUILD_VERSION = 'visual-refresh-2026-11-27';
@@ -328,6 +332,7 @@ export default function HomeScreen() {
 
   return (
     <>
+      {northStar && <AppMenu variant={NAV_VARIANT} />}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {northStar ? (
           <>
@@ -420,22 +425,6 @@ export default function HomeScreen() {
                 <Text style={styles.progressPct}>{pct}%</Text>
               </View>
               <Text style={styles.progressSub}>{doneTasks} of {allTasks.length} tasks complete</Text>
-
-              <View style={styles.cardDivider} />
-              <Pressable onPress={handleReset}>
-                <Text style={styles.resetText}>
-                  {allNorthStars.length > 1 ? 'Remove this North Star' : 'Reset North Star'}
-                </Text>
-              </Pressable>
-              <Pressable onPress={handleRecoverOldNS} style={{ marginTop: 8 }}>
-                <Text style={[styles.resetText, { color: colors.blue }]}>Recover old North Star data</Text>
-              </Pressable>
-              <Pressable onPress={handleLogout} style={{ marginTop: 8 }}>
-                <Text style={[styles.resetText, { color: colors.muted }]}>Log out (@{getUsername()})</Text>
-              </Pressable>
-              <Text style={[styles.resetText, { color: colors.muted, marginTop: 8, fontSize: 11 }]}>
-                build {BUILD_VERSION}
-              </Text>
             </View>
 
             {/* ── Focus Mode ──────────────────────────────────────────────── */}
@@ -504,6 +493,24 @@ export default function HomeScreen() {
               </View>
               <Icon name="forward" style={styles.sevensArrow} />
             </Pressable>
+
+            {/* ── Account / manage (bottom of page) ────────────────────────── */}
+            <View style={styles.manageSection}>
+              <Pressable onPress={handleReset}>
+                <Text style={styles.resetText}>
+                  {allNorthStars.length > 1 ? 'Remove this North Star' : 'Reset North Star'}
+                </Text>
+              </Pressable>
+              <Pressable onPress={handleRecoverOldNS} style={{ marginTop: spacing.sm }}>
+                <Text style={[styles.resetText, { color: colors.blue }]}>Recover old North Star data</Text>
+              </Pressable>
+              <Pressable onPress={handleLogout} style={{ marginTop: spacing.sm }}>
+                <Text style={[styles.resetText, { color: colors.muted }]}>Log out (@{getUsername()})</Text>
+              </Pressable>
+              <Text style={[styles.resetText, { color: colors.muted, marginTop: spacing.sm, fontSize: 11 }]}>
+                build {BUILD_VERSION}
+              </Text>
+            </View>
           </>
         ) : null}
       </ScrollView>
@@ -690,6 +697,7 @@ const styles = StyleSheet.create({
   progressPct: { color: colors.progress, fontWeight: '700', fontSize: 14, minWidth: 36 },
   progressSub: { color: colors.muted, fontSize: 12 },
   cardDivider: { height: 1, backgroundColor: colors.cardBorder, marginVertical: spacing.md },
+  manageSection: { marginTop: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.cardBorder, alignItems: 'center' },
   resetText: { color: colors.danger, fontSize: 13, textAlign: 'center' },
 
   lockInCardWrapper: { borderRadius: radius.xl, marginBottom: spacing.lg, overflow: 'hidden' },
