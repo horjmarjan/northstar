@@ -39,7 +39,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'responsive-2026-12-09';
+const BUILD_VERSION = 'goals-ns-split-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -408,16 +408,13 @@ export default function HomeScreen() {
               style={styles.nsSwitcher}
               contentContainerStyle={styles.nsSwitcherContent}
             >
-              {allNorthStars.map(ns => (
+              {allNorthStars.filter(ns => ns.id !== northStar.id).map(ns => (
                 <Pressable
                   key={ns.id}
-                  style={[styles.nsTab, ns.id === northStar.id && styles.nsTabActive]}
-                  onPress={() => ns.id !== northStar.id && switchNorthStar(ns)}
+                  style={styles.nsTab}
+                  onPress={() => switchNorthStar(ns)}
                 >
-                  <Text
-                    style={[styles.nsTabText, ns.id === northStar.id && styles.nsTabTextActive]}
-                    numberOfLines={1}
-                  >
+                  <Text style={styles.nsTabText} numberOfLines={1}>
                     {ns.id === primaryId ? '★ ' : ''}{ns.goal.length > 22 ? ns.goal.slice(0, 22) + '…' : ns.goal}
                   </Text>
                 </Pressable>
