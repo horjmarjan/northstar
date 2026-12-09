@@ -37,7 +37,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'visual-refresh-2026-11-27';
+const BUILD_VERSION = 'nav-polish-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -54,29 +54,6 @@ function confirmReset(onConfirm: () => void) {
       ]
     );
   }
-}
-
-// ─── Bullseye with arrow icon ─────────────────────────────────────────────
-function BullseyeArrow({ size = 44, color = colors.blue }: { size?: number; color?: string }) {
-  const r = size / 2;
-  const totalWidth = size + size * 0.58;
-  return (
-    <View style={{ width: totalWidth, height: size, justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', left: 0, top: r - 1, height: 2, width: size * 0.52, backgroundColor: color }} />
-      <View style={{
-        position: 'absolute', left: size * 0.47, top: r - 5,
-        width: 0, height: 0,
-        borderTopWidth: 5, borderBottomWidth: 5, borderLeftWidth: 9,
-        borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: color,
-      }} />
-      <View style={{ position: 'absolute', right: 0, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ position: 'absolute', width: size,        height: size,        borderRadius: r,          borderWidth: 2, borderColor: color, opacity: 0.28 }} />
-        <View style={{ position: 'absolute', width: size * 0.67, height: size * 0.67, borderRadius: size * 0.335, borderWidth: 2, borderColor: color, opacity: 0.58 }} />
-        <View style={{ position: 'absolute', width: size * 0.37, height: size * 0.37, borderRadius: size * 0.185, borderWidth: 2, borderColor: color }} />
-        <View style={{ width: size * 0.13, height: size * 0.13, borderRadius: size * 0.065, backgroundColor: color }} />
-      </View>
-    </View>
-  );
 }
 
 // ─── Keyword extractor for goal images ────────────────────────────────────
@@ -420,22 +397,6 @@ export default function HomeScreen() {
                 <Text style={styles.progressPct}>{pct}%</Text>
               </View>
               <Text style={styles.progressSub}>{doneTasks} of {allTasks.length} tasks complete</Text>
-
-              <View style={styles.cardDivider} />
-              <Pressable onPress={handleReset}>
-                <Text style={styles.resetText}>
-                  {allNorthStars.length > 1 ? 'Remove this North Star' : 'Reset North Star'}
-                </Text>
-              </Pressable>
-              <Pressable onPress={handleRecoverOldNS} style={{ marginTop: 8 }}>
-                <Text style={[styles.resetText, { color: colors.blue }]}>Recover old North Star data</Text>
-              </Pressable>
-              <Pressable onPress={handleLogout} style={{ marginTop: 8 }}>
-                <Text style={[styles.resetText, { color: colors.muted }]}>Log out (@{getUsername()})</Text>
-              </Pressable>
-              <Text style={[styles.resetText, { color: colors.muted, marginTop: 8, fontSize: 11 }]}>
-                build {BUILD_VERSION}
-              </Text>
             </View>
 
             {/* ── Focus Mode ──────────────────────────────────────────────── */}
@@ -504,6 +465,24 @@ export default function HomeScreen() {
               </View>
               <Icon name="forward" style={styles.sevensArrow} />
             </Pressable>
+
+            {/* ── Account / manage (bottom of page) ────────────────────────── */}
+            <View style={styles.manageSection}>
+              <Pressable onPress={handleReset}>
+                <Text style={styles.resetText}>
+                  {allNorthStars.length > 1 ? 'Remove this North Star' : 'Reset North Star'}
+                </Text>
+              </Pressable>
+              <Pressable onPress={handleRecoverOldNS} style={{ marginTop: spacing.sm }}>
+                <Text style={[styles.resetText, { color: colors.blue }]}>Recover old North Star data</Text>
+              </Pressable>
+              <Pressable onPress={handleLogout} style={{ marginTop: spacing.sm }}>
+                <Text style={[styles.resetText, { color: colors.muted }]}>Log out (@{getUsername()})</Text>
+              </Pressable>
+              <Text style={[styles.resetText, { color: colors.muted, marginTop: spacing.sm, fontSize: 11 }]}>
+                build {BUILD_VERSION}
+              </Text>
+            </View>
           </>
         ) : null}
       </ScrollView>
@@ -615,7 +594,6 @@ export default function HomeScreen() {
         <Animated.View style={[styles.splash, { opacity: splashOpacity }]} pointerEvents="none">
           <Image source={require('../assets/north_star_logo.png')} style={styles.splashLogo} resizeMode="contain" />
           <View style={styles.splashQuoteBlock}>
-            <BullseyeArrow size={42} color={colors.blue} />
             <Text style={styles.splashQuote}>A goal without a plan is just a dream.</Text>
           </View>
         </Animated.View>
@@ -626,7 +604,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg, paddingTop: spacing.xxl + spacing.xl },
+  content: { padding: spacing.lg, paddingTop: spacing.lg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   logoSpin: { width: logo.loading, height: logo.loading, opacity: 0.8 },
 
@@ -690,6 +668,7 @@ const styles = StyleSheet.create({
   progressPct: { color: colors.progress, fontWeight: '700', fontSize: 14, minWidth: 36 },
   progressSub: { color: colors.muted, fontSize: 12 },
   cardDivider: { height: 1, backgroundColor: colors.cardBorder, marginVertical: spacing.md },
+  manageSection: { marginTop: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.cardBorder, alignItems: 'center' },
   resetText: { color: colors.danger, fontSize: 13, textAlign: 'center' },
 
   lockInCardWrapper: { borderRadius: radius.xl, marginBottom: spacing.lg, overflow: 'hidden' },

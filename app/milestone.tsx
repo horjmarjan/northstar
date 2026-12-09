@@ -134,11 +134,9 @@ export default function MilestoneDetailScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
     >
-      {/* Header */}
+      {/* Status row (back lives in the app header) */}
       <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backBtnText}><Icon name="back" style={styles.backBtnText} /> Back</Text>
-        </Pressable>
+        <View />
         {isComplete ? (
           <View style={styles.completeBadge}>
             <Text style={styles.completeBadgeText}><Icon name="check" style={styles.completeBadgeText} /> Complete</Text>

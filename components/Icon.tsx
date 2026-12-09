@@ -33,6 +33,10 @@ const FEATHER: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   expand:     'maximize-2',
   dot:        'circle',
   calendar:   'calendar',
+  menu:       'menu',
+  grid:       'grid',
+  compass:    'compass',
+  logout:     'log-out',
 };
 
 export type IconName = keyof typeof FEATHER;
