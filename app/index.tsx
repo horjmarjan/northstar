@@ -37,7 +37,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'visual-refresh-2026-11-27';
+const BUILD_VERSION = 'nav-polish-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
