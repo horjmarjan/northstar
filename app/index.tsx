@@ -225,15 +225,23 @@ export default function HomeScreen() {
 
   const handleReset = () => {
     confirmReset(async () => {
+      setEditing(false);
       if (allNorthStars.length <= 1) {
-        // Last North Star — wipe everything and restart
+        // Last goal — wipe everything and restart
         await clearAll();
         router.replace('/onboarding');
       } else {
         // Delete just this one, stay in the app
-        const nextId = await deleteNorthStarAndData(northStar!.id);
-        const remaining = allNorthStars.filter(n => n.id !== northStar!.id);
+        const deletedId = northStar!.id;
+        const nextId = await deleteNorthStarAndData(deletedId);
+        const remaining = allNorthStars.filter(n => n.id !== deletedId);
         setAllNorthStars(remaining);
+        // If we deleted the designated North Star, promote the next goal.
+        if (primaryId === deletedId) {
+          const newPrimary = remaining[0]?.id ?? null;
+          setPrimaryId(newPrimary);
+          if (newPrimary) await setPrimaryNorthStarId(newPrimary);
+        }
         const next = remaining.find(n => n.id === nextId) ?? remaining[0];
         await switchNorthStar(next);
       }
@@ -489,12 +497,7 @@ export default function HomeScreen() {
 
             {/* ── Account / manage (bottom of page) ────────────────────────── */}
             <View style={styles.manageSection}>
-              <Pressable onPress={handleReset}>
-                <Text style={styles.resetText}>
-                  {allNorthStars.length > 1 ? 'Remove this North Star' : 'Reset North Star'}
-                </Text>
-              </Pressable>
-              <Pressable onPress={handleRecoverOldNS} style={{ marginTop: spacing.sm }}>
+              <Pressable onPress={handleRecoverOldNS}>
                 <Text style={[styles.resetText, { color: colors.blue }]}>Recover old North Star data</Text>
               </Pressable>
               <Pressable onPress={handleLogout} style={{ marginTop: spacing.sm }}>
@@ -569,7 +572,7 @@ export default function HomeScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.kvAvoid}>
           <View style={styles.sheet}>
             <View style={styles.handle} />
-            <Text style={styles.sheetTitle}>Edit North Star</Text>
+            <Text style={styles.sheetTitle}>{northStar?.id === primaryId ? 'Edit North Star' : 'Edit goal'}</Text>
 
             <Text style={styles.sheetLabel}>Your goal</Text>
             <TextInput
@@ -606,6 +609,13 @@ export default function HomeScreen() {
                 <Text style={styles.saveText}>Save</Text>
               </Pressable>
             </View>
+
+            <Pressable style={styles.deleteGoalBtn} onPress={handleReset}>
+              <Icon name="trash" style={styles.deleteGoalIcon} />
+              <Text style={styles.deleteGoalText}>
+                {allNorthStars.length > 1 ? 'Delete this goal' : 'Delete & start over'}
+              </Text>
+            </Pressable>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -672,6 +682,9 @@ const styles = StyleSheet.create({
   makeNsBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: spacing.sm, backgroundColor: colors.primaryDim, borderRadius: radius.full, paddingVertical: 6, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.primary + '44' },
   makeNsIcon: { color: colors.primary, fontSize: 13 },
   makeNsText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  deleteGoalBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: spacing.md, paddingVertical: spacing.sm },
+  deleteGoalIcon: { color: colors.danger, fontSize: 15 },
+  deleteGoalText: { color: colors.danger, fontSize: 14, fontWeight: '700' },
 
   nsGoalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.sm },
   goalImageContainer: { flexShrink: 0, width: 72, height: 72, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardBorder },
