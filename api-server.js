@@ -20,6 +20,22 @@ app.use(express.json({ limit: '2mb' }));
 
 const JWT_SECRET = process.env.JWT_SECRET || 'northstar-dev-secret-change-in-prod';
 const MAX_USERS  = 100;
+// The username that gets admin access (set ADMIN_USERNAME in the host env).
+const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || '').trim().toLowerCase();
+
+// Normalize a phone to digits (keeping a leading +), or '' if none.
+function normalizePhone(raw) {
+  if (!raw) return '';
+  const s = String(raw).trim();
+  const plus = s.startsWith('+') ? '+' : '';
+  return plus + s.replace(/\D/g, '');
+}
+function normalizeEmail(raw) {
+  return raw ? String(raw).trim().toLowerCase() : '';
+}
+function isAdmin(user) {
+  return !!ADMIN_USERNAME && user?.username === ADMIN_USERNAME;
+}
 
 // ── Redis client ───────────────────────────────────────────────────────────
 const redis = new Redis({
@@ -157,9 +173,16 @@ function requireAuth(req, res, next) {
   }
 }
 
+function requireAdmin(req, res, next) {
+  requireAuth(req, res, () => {
+    if (!isAdmin(req.user)) return res.status(403).json({ error: 'Admins only' });
+    next();
+  });
+}
+
 // ── Auth routes ────────────────────────────────────────────────────────────
 app.post('/api/auth/register', async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, email, phone } = req.body;
   if (!username?.trim() || !password?.trim())
     return res.status(400).json({ error: 'Username and password are required' });
 
@@ -178,11 +201,80 @@ app.post('/api/auth/register', async (req, res) => {
 
   const id   = `user_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
   const salt = newSalt();
-  users[id]  = { id, username: lc, salt, hash: hashPassword(password, salt), createdAt: new Date().toISOString() };
+  users[id]  = {
+    id, username: lc, salt, hash: hashPassword(password, salt),
+    email: normalizeEmail(email) || undefined,
+    phone: normalizePhone(phone) || undefined,
+    createdAt: new Date().toISOString(),
+  };
   await writeAuth({ users });
 
   const token = jwt.sign({ id, username: lc }, JWT_SECRET, { expiresIn: '90d' });
   res.json({ token, userId: id, username: lc });
+});
+
+// ── Profile (current user) ──────────────────────────────────────────────────
+app.get('/api/me', requireAuth, async (req, res) => {
+  const { users } = await readAuth();
+  const u = users?.[req.user.id];
+  if (!u) return res.status(404).json({ error: 'User not found' });
+  res.json({ username: u.username, email: u.email || '', phone: u.phone || '', isAdmin: isAdmin(u) });
+});
+
+app.post('/api/me', requireAuth, async (req, res) => {
+  const { email, phone } = req.body || {};
+  const auth = await readAuth();
+  const users = auth.users || {};
+  const u = users[req.user.id];
+  if (!u) return res.status(404).json({ error: 'User not found' });
+  if (email !== undefined) u.email = normalizeEmail(email) || undefined;
+  if (phone !== undefined) u.phone = normalizePhone(phone) || undefined;
+  await writeAuth({ users });
+  res.json({ username: u.username, email: u.email || '', phone: u.phone || '', isAdmin: isAdmin(u) });
+});
+
+// ── Admin console ─────────────────────────────────────────────────────────
+app.get('/api/admin/users', requireAdmin, async (req, res) => {
+  const { users } = await readAuth();
+  const out = [];
+  for (const u of Object.values(users || {})) {
+    const [list, sharedIds] = await Promise.all([
+      getUserData(u.id, 'northstar:list'),
+      getUserSharedNsIds(u.id),
+    ]);
+    out.push({
+      id: u.id, username: u.username, email: u.email || '', phone: u.phone || '',
+      createdAt: u.createdAt,
+      goalCount: (list || []).length + (sharedIds || []).length,
+      isAdmin: isAdmin(u),
+    });
+  }
+  out.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  res.json({ users: out, total: out.length });
+});
+
+app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
+  const targetId = req.params.id;
+  if (targetId === req.user.id) return res.status(400).json({ error: "You can't delete your own admin account" });
+  const auth = await readAuth();
+  const users = auth.users || {};
+  if (!users[targetId]) return res.status(404).json({ error: 'User not found' });
+  // Remove them from any shared North Stars first.
+  const sharedIds = await getUserSharedNsIds(targetId);
+  for (const nsId of sharedIds) {
+    const members = await getMembers(nsId);
+    if (members) {
+      const next = members.filter(m => m.userId !== targetId);
+      await setMembers(nsId, next);
+      const meta = (await getSharedData(nsId, 'meta')) || {};
+      await setSharedData(nsId, 'meta', { ...meta, members: next });
+    }
+  }
+  await clearUserData(targetId);
+  await redis.del(`user:sharedNs:${targetId}`);
+  delete users[targetId];
+  await writeAuth({ users });
+  res.json({ status: 'deleted' });
 });
 
 app.post('/api/auth/login', async (req, res) => {

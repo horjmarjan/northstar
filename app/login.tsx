@@ -20,6 +20,8 @@ export default function LoginScreen() {
   const [mode, setMode]         = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [email, setEmail]       = useState('');
+  const [phone, setPhone]       = useState('');
   const [error, setError]       = useState('');
   const [loading, setLoading]   = useState(false);
 
@@ -30,7 +32,7 @@ export default function LoginScreen() {
     if (!u || !p) { setError('Please enter a username and password.'); return; }
 
     setLoading(true);
-    const result = mode === 'login' ? await login(u, p) : await register(u, p);
+    const result = mode === 'login' ? await login(u, p) : await register(u, p, email, phone);
     setLoading(false);
 
     if (!result.ok) { setError(result.error); return; }
@@ -94,9 +96,34 @@ export default function LoginScreen() {
             placeholder={mode === 'register' ? 'at least 6 characters' : 'your password'}
             placeholderTextColor={colors.muted}
             secureTextEntry
-            returnKeyType="done"
-            onSubmitEditing={submit}
+            returnKeyType={mode === 'register' ? 'next' : 'done'}
+            onSubmitEditing={mode === 'register' ? undefined : submit}
           />
+
+          {mode === 'register' && (
+            <>
+              <Text style={styles.label}>Email <Text style={styles.optional}>(optional)</Text></Text>
+              <TextInput
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+              />
+              <Text style={styles.label}>Phone <Text style={styles.optional}>(for password reset)</Text></Text>
+              <TextInput
+                style={styles.input}
+                value={phone}
+                onChangeText={setPhone}
+                placeholder="+1 555 555 0123"
+                placeholderTextColor={colors.muted}
+                keyboardType="phone-pad"
+              />
+            </>
+          )}
 
           {!!error && (
             <View style={styles.errorBox}>
@@ -152,6 +179,7 @@ const styles = StyleSheet.create({
   tabTextActive: { color: colors.primary },
 
   label: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: spacing.xs },
+  optional: { color: colors.muted, fontWeight: '400', letterSpacing: 0 },
   input: {
     backgroundColor: colors.inputBg,
     borderRadius: radius.md,

@@ -30,6 +30,8 @@ export default function RootLayout() {
         <Stack.Screen name="supporters" options={{ title: 'Supporters',        header: menuHeader }} />
         <Stack.Screen name="timeline"   options={{ title: 'Timeline',          header: menuHeader }} />
         <Stack.Screen name="sevens"     options={{ title: 'Seven Seven Seven', header: menuHeader }} />
+        <Stack.Screen name="profile"    options={{ title: 'Profile',           header: menuHeader }} />
+        <Stack.Screen name="admin"      options={{ title: 'Admin',             header: menuHeader }} />
         <Stack.Screen name="milestone"  options={{ title: 'Milestone',         header: menuHeader }} />
       </Stack>
     </>
