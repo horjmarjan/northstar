@@ -126,7 +126,7 @@ export default function TimelineScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg },
+  content: { padding: spacing.lg, width: '100%', maxWidth: 760, alignSelf: 'center' },
 
   heroCard: {
     backgroundColor: colors.card,

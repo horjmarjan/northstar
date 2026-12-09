@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   completeBannerSub: { color: colors.teal, fontSize: 14 },
 
   scroll: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: 80 },
+  content: { padding: spacing.lg, paddingBottom: 80, width: '100%', maxWidth: 760, alignSelf: 'center' },
 
   titleInput: {
     color: colors.text,

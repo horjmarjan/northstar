@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: colors.primary, width: 22 },
   dotDone: { backgroundColor: colors.primary + '88' },
 
-  content: { padding: spacing.lg, paddingBottom: 40 },
+  content: { padding: spacing.lg, paddingBottom: 40, width: '100%', maxWidth: 760, alignSelf: 'center' },
 
   numBadge: {
     width: 40,
