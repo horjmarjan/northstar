@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { getNorthStar, getMilestones } from '../lib/storage';
+import { getNorthStar, getMilestones, getPrimaryNorthStarId } from '../lib/storage';
 import { NorthStar, Milestone } from '../lib/types';
 import { colors, radius, spacing } from '../lib/theme';
 import { Icon } from '../components/Icon';
@@ -14,11 +14,13 @@ function milestoneStatus(m: Milestone): 'done' | 'active' | 'future' {
 export default function TimelineScreen() {
   const [northStar, setNorthStar] = useState<NorthStar | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [primaryId, setPrimaryId] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
-      const ns = await getNorthStar();
+      const [ns, primId] = await Promise.all([getNorthStar(), getPrimaryNorthStarId()]);
       setNorthStar(ns);
+      setPrimaryId(primId ?? ns?.id ?? null);
       if (ns) {
         const ms = await getMilestones(ns.id);
         setMilestones(ms);
@@ -35,7 +37,7 @@ export default function TimelineScreen() {
       {/* Overall progress */}
       {northStar && (
         <View style={styles.heroCard}>
-          <Text style={styles.heroLabel}><Icon name="star" style={styles.heroLabel} />  NORTH STAR</Text>
+          <Text style={styles.heroLabel}><Icon name="star" style={styles.heroLabel} />  {northStar.id === primaryId ? 'NORTH STAR' : 'GOAL'}</Text>
           <Text style={styles.heroGoal}>{northStar.goal}</Text>
           <View style={styles.heroProgressRow}>
             <View style={styles.heroBar}>
