@@ -489,10 +489,11 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, paddingBottom: 0 },
   stat: {
     flex: 1, backgroundColor: colors.card, borderRadius: radius.md,
-    padding: spacing.sm, alignItems: 'center', borderWidth: 1, borderColor: colors.cardBorder,
+    paddingVertical: spacing.sm + 2, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: colors.cardBorder, minHeight: 64,
   },
   statNum: { color: colors.primary, fontSize: 20, fontWeight: '700' },
-  statLabel: { color: colors.muted, fontSize: 10, marginTop: 1 },
+  statLabel: { color: colors.muted, fontSize: 11, marginTop: 2, textAlign: 'center', lineHeight: 14 },
 
   hintRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   hint: { flex: 1, color: colors.muted, fontSize: 11 },

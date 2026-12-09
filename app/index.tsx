@@ -28,6 +28,8 @@ import {
   getGoalImage,
   saveGoalImage,
   invitePartner,
+  getPrimaryNorthStarId,
+  setPrimaryNorthStarId,
 } from '../lib/storage';
 import { isLoggedIn, restoreSession, clearSession, getUsername, getToken } from '../lib/auth';
 import { API } from '../lib/apiUrl';
@@ -82,6 +84,7 @@ export default function HomeScreen() {
   const [whyDraft, setWhyDraft] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [goalImage, setGoalImage] = useState<string | null>(null);
+  const [primaryId, setPrimaryId] = useState<string | null>(null);
   const [showInvite, setShowInvite] = useState(false);
   const [inviteUsername, setInviteUsername] = useState('');
   const [inviting, setInviting] = useState(false);
@@ -105,8 +108,10 @@ export default function HomeScreen() {
         router.replace('/login');
         return;
       }
-      const [nsList, activeId] = await Promise.all([getNorthStars(), getActiveNorthStarId()]);
+      const [nsList, activeId, primId] = await Promise.all([getNorthStars(), getActiveNorthStarId(), getPrimaryNorthStarId()]);
       setAllNorthStars(nsList);
+      // Default: if nothing is designated yet, treat the first goal as the North Star.
+      setPrimaryId(primId ?? nsList[0]?.id ?? null);
 
       if (nsList.length === 0) {
         setLoading(false);
@@ -175,6 +180,11 @@ export default function HomeScreen() {
     setGoalDraft(northStar?.goal ?? '');
     setWhyDraft(northStar?.why ?? '');
     setEditing(true);
+  };
+
+  const makeNorthStar = async (id: string) => {
+    setPrimaryId(id);
+    await setPrimaryNorthStarId(id);
   };
 
   const submitInvite = async () => {
@@ -326,7 +336,7 @@ export default function HomeScreen() {
                       style={[styles.nsTabText, ns.id === northStar.id && styles.nsTabTextActive]}
                       numberOfLines={1}
                     >
-                      {ns.goal.length > 22 ? ns.goal.slice(0, 22) + '…' : ns.goal}
+                      {ns.id === primaryId ? '★ ' : ''}{ns.goal.length > 22 ? ns.goal.slice(0, 22) + '…' : ns.goal}
                     </Text>
                   </Pressable>
                 ))}
@@ -339,7 +349,11 @@ export default function HomeScreen() {
             {/* ── North Star card ─────────────────────────────────────────── */}
             <View style={styles.nsCard}>
               <View style={styles.nsCardHeader}>
-                <Text style={styles.nsLabel}>{northStar.shared ? 'SHARED NORTH STAR' : 'YOUR NORTH STAR'}</Text>
+                <Text style={styles.nsLabel}>
+                  {northStar.id === primaryId
+                    ? (northStar.shared ? '★ SHARED NORTH STAR' : '★ YOUR NORTH STAR')
+                    : (northStar.shared ? 'SHARED GOAL' : 'GOAL')}
+                </Text>
                 <View style={styles.nsCardHeaderBtns}>
                   <Pressable style={styles.editBtn} onPress={() => setShowInvite(true)}>
                     <Text style={styles.editBtnText}><Icon name="people" style={styles.editBtnText} />  {northStar.shared ? 'Members' : 'Share'}</Text>
@@ -381,6 +395,13 @@ export default function HomeScreen() {
                   {!!northStar.why && <Text style={styles.nsWhy}>{northStar.why}</Text>}
                 </View>
               </View>
+
+              {northStar.id !== primaryId && (
+                <Pressable style={styles.makeNsBtn} onPress={() => makeNorthStar(northStar.id)}>
+                  <Icon name="star" style={styles.makeNsIcon} />
+                  <Text style={styles.makeNsText}>Make this my North Star</Text>
+                </Pressable>
+              )}
 
               <Pressable style={styles.dateRow} onPress={() => setShowDatePicker(true)}>
                 <Icon name="calendar" style={styles.dateIcon} />
@@ -648,6 +669,9 @@ const styles = StyleSheet.create({
   memberAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   memberName: { color: colors.primary, fontSize: 12, fontWeight: '600' },
   inviteHint: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 2, marginBottom: spacing.sm },
+  makeNsBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: spacing.sm, backgroundColor: colors.primaryDim, borderRadius: radius.full, paddingVertical: 6, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.primary + '44' },
+  makeNsIcon: { color: colors.primary, fontSize: 13 },
+  makeNsText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
 
   nsGoalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.sm },
   goalImageContainer: { flexShrink: 0, width: 72, height: 72, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardBorder },

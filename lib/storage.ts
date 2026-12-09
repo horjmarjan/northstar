@@ -138,6 +138,14 @@ export async function setActiveNorthStarId(id: string): Promise<void> {
   await setItem('northstar:activeId', id);
 }
 
+// Which single goal is designated as THE North Star (the one guiding goal).
+export async function getPrimaryNorthStarId(): Promise<string | null> {
+  return getItem<string>('northstar:primaryId');
+}
+export async function setPrimaryNorthStarId(id: string): Promise<void> {
+  await setItem('northstar:primaryId', id);
+}
+
 // Convenience: returns the active NorthStar object
 export async function getNorthStar(): Promise<NorthStar | null> {
   const [list, activeId] = await Promise.all([getNorthStars(), getItem<string>('northstar:activeId')]);
