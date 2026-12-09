@@ -214,7 +214,7 @@ export default function SupportersScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg },
+  content: { padding: spacing.lg, width: '100%', maxWidth: 760, alignSelf: 'center' },
   intro: { color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: spacing.lg },
 
   card: {

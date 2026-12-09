@@ -41,7 +41,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'invite-link-2026-12-09';
+const BUILD_VERSION = 'web-centered-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -656,7 +656,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg, paddingTop: spacing.lg },
+  content: { padding: spacing.lg, paddingTop: spacing.lg, width: '100%', maxWidth: 760, alignSelf: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   logoSpin: { width: logo.loading, height: logo.loading, opacity: 0.8 },
 

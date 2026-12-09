@@ -444,7 +444,7 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden', maxWidth: '100%' },
+  container: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden', width: '100%', maxWidth: 760, alignSelf: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   emptyText: { color: colors.muted, fontSize: 16 },
   emptyBtn: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 12, paddingHorizontal: 28 },

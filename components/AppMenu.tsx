@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from './Icon';
+import { getMe } from '../lib/account';
 import { colors, radius, spacing } from '../lib/theme';
 
 type Dest = { label: string; route: string; icon: IconName };
@@ -13,7 +14,9 @@ const DESTS: Dest[] = [
   { label: 'Timeline', route: '/timeline', icon: 'timeline' },
   { label: 'Supporters', route: '/supporters', icon: 'supporters' },
   { label: '7·7·7', route: '/sevens', icon: 'star' },
+  { label: 'Profile', route: '/profile', icon: 'people' },
 ];
+const ADMIN_DEST: Dest = { label: 'Admin', route: '/admin', icon: 'grid' };
 
 function isActive(pathname: string, route: string) {
   if (route === '/') return pathname === '/' || pathname === '/index';
@@ -28,6 +31,15 @@ export function AppHeader({ title, showBack }: { title?: string; showBack?: bool
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getMe().then(me => { if (active && me?.isAdmin) setIsAdmin(true); });
+    return () => { active = false; };
+  }, []);
+
+  const dests = isAdmin ? [...DESTS, ADMIN_DEST] : DESTS;
 
   const go = (route: string) => {
     setOpen(false);
@@ -55,7 +67,7 @@ export function AppHeader({ title, showBack }: { title?: string; showBack?: bool
         <Pressable style={styles.overlay} onPress={() => setOpen(false)} />
         <View style={[styles.drawer, { top: insets.top + 48 }]}>
           <Text style={styles.drawerTitle}>Menu</Text>
-          {DESTS.map(d => {
+          {dests.map(d => {
             const active = isActive(pathname, d.route);
             return (
               <Pressable key={d.route} style={[styles.row, active && styles.rowActive]} onPress={() => go(d.route)}>

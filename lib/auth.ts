@@ -105,12 +105,17 @@ export async function login(username: string, password: string): Promise<{ ok: t
   }
 }
 
-export async function register(username: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function register(
+  username: string,
+  password: string,
+  email?: string,
+  phone?: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const res = await authFetch(`${API}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: username.trim(), password }),
+      body: JSON.stringify({ username: username.trim(), password, email: email?.trim(), phone: phone?.trim() }),
     });
     const json = await res.json();
     if (!res.ok) return { ok: false, error: json.error || 'Registration failed' };
