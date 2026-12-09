@@ -13,6 +13,7 @@ import {
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { login, register } from '../lib/auth';
+import { getPendingInvite } from '../lib/pendingInvite';
 import { colors, gradients, radius, spacing, logo as logoSize } from '../lib/theme';
 
 export default function LoginScreen() {
@@ -33,6 +34,8 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (!result.ok) { setError(result.error); return; }
+    const pendingInvite = await getPendingInvite();
+    if (pendingInvite) { router.replace(`/join?invite=${pendingInvite}` as any); return; }
     router.replace('/');
   };
 
