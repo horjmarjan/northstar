@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import {
   getMilestones, saveMilestones,
-  getNorthStars, getActiveNorthStarId, setActiveNorthStarId,
+  getNorthStars, getActiveNorthStarId, setActiveNorthStarId, getPrimaryNorthStarId,
   saveNorthStar, getProfileImage,
 } from '../lib/storage';
 import { getToken } from '../lib/auth';
@@ -33,15 +33,17 @@ export default function PlanScreen() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newStepTitle, setNewStepTitle] = useState('');
   const [addingStep, setAddingStep] = useState(false);
+  const [primaryId, setPrimaryId] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => { load(); }, []));
 
   const load = async () => {
-    const [nsList, activeId, img] = await Promise.all([
-      getNorthStars(), getActiveNorthStarId(), getProfileImage(),
+    const [nsList, activeId, img, primId] = await Promise.all([
+      getNorthStars(), getActiveNorthStarId(), getProfileImage(), getPrimaryNorthStarId(),
     ]);
     setAllNorthStars(nsList);
     setProfileImage(img);
+    setPrimaryId(primId ?? nsList[0]?.id ?? null);
     if (nsList.length === 0) return;
     const ns = nsList.find(n => n.id === activeId) ?? nsList[0];
     setNorthStar(ns);
@@ -276,7 +278,7 @@ export default function PlanScreen() {
             )}
           </View>
           <View style={styles.goalBannerCenter}>
-            <Text style={styles.goalBannerLabel}>YOUR NORTH STAR</Text>
+            <Text style={styles.goalBannerLabel}>{northStar.id === primaryId ? '★ NORTH STAR' : 'GOAL'}</Text>
             <Text style={styles.goalBannerText} numberOfLines={2}>{northStar.goal}</Text>
           </View>
           <View style={styles.goalBannerRight}>
@@ -442,7 +444,7 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
+  container: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden', maxWidth: '100%' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   emptyText: { color: colors.muted, fontSize: 16 },
   emptyBtn: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 12, paddingHorizontal: 28 },

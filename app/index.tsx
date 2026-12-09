@@ -39,7 +39,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'home-layout-2026-12-09';
+const BUILD_VERSION = 'responsive-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -326,34 +326,6 @@ export default function HomeScreen() {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {northStar ? (
           <>
-            {/* ── North Star switcher ─────────────────────────────────────── */}
-            {(allNorthStars.length > 1 || true) && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.nsSwitcher}
-                contentContainerStyle={styles.nsSwitcherContent}
-              >
-                {allNorthStars.map(ns => (
-                  <Pressable
-                    key={ns.id}
-                    style={[styles.nsTab, ns.id === northStar.id && styles.nsTabActive]}
-                    onPress={() => ns.id !== northStar.id && switchNorthStar(ns)}
-                  >
-                    <Text
-                      style={[styles.nsTabText, ns.id === northStar.id && styles.nsTabTextActive]}
-                      numberOfLines={1}
-                    >
-                      {ns.id === primaryId ? '★ ' : ''}{ns.goal.length > 22 ? ns.goal.slice(0, 22) + '…' : ns.goal}
-                    </Text>
-                  </Pressable>
-                ))}
-                <Pressable style={styles.nsAddBtn} onPress={() => router.push('/onboarding')}>
-                  <Text style={styles.nsAddBtnText}>+ New Goal</Text>
-                </Pressable>
-              </ScrollView>
-            )}
-
             {/* ── North Star card ─────────────────────────────────────────── */}
             <View style={styles.nsCard}>
               <View style={styles.nsCardHeader}>
@@ -427,6 +399,33 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.progressSub}>{doneTasks} of {allTasks.length} tasks complete</Text>
             </View>
+
+            {/* ── Your goals (in support of the North Star) ────────────────── */}
+            <Text style={styles.goalsHeader}>YOUR GOALS</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.nsSwitcher}
+              contentContainerStyle={styles.nsSwitcherContent}
+            >
+              {allNorthStars.map(ns => (
+                <Pressable
+                  key={ns.id}
+                  style={[styles.nsTab, ns.id === northStar.id && styles.nsTabActive]}
+                  onPress={() => ns.id !== northStar.id && switchNorthStar(ns)}
+                >
+                  <Text
+                    style={[styles.nsTabText, ns.id === northStar.id && styles.nsTabTextActive]}
+                    numberOfLines={1}
+                  >
+                    {ns.id === primaryId ? '★ ' : ''}{ns.goal.length > 22 ? ns.goal.slice(0, 22) + '…' : ns.goal}
+                  </Text>
+                </Pressable>
+              ))}
+              <Pressable style={styles.nsAddBtn} onPress={() => router.push('/onboarding')}>
+                <Text style={styles.nsAddBtnText}>+ New Goal</Text>
+              </Pressable>
+            </ScrollView>
 
             {/* ── Action buttons (above Focus Mode) ────────────────────────── */}
             <View style={styles.actions}>
@@ -618,8 +617,9 @@ const styles = StyleSheet.create({
   logoSpin: { width: logo.loading, height: logo.loading, opacity: 0.8 },
 
   // North Star switcher
-  nsSwitcher: { flexGrow: 0, marginBottom: spacing.md },
-  nsSwitcherContent: { gap: spacing.xs, flexDirection: 'row', alignItems: 'center' },
+  goalsHeader: { color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginBottom: spacing.sm },
+  nsSwitcher: { flexGrow: 0, marginBottom: spacing.lg },
+  nsSwitcherContent: { gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
   nsTab: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
