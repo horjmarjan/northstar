@@ -602,7 +602,7 @@ export default function HomeScreen() {
               onChangeText={setGoalDraft}
               multiline
               maxLength={200}
-              placeholder="e.g. Move to Bali in January"
+              placeholder="e.g. Become someone who lives boldly and gives back"
               placeholderTextColor={colors.muted}
               autoFocus
             />

@@ -205,7 +205,7 @@ export default function OnboardingScreen() {
               style={styles.bigInput}
               value={goal}
               onChangeText={setGoal}
-              placeholder="e.g. Move to Bali and work remotely doing work I love"
+              placeholder="e.g. Build a life full of adventure, health and purpose"
               placeholderTextColor={colors.muted}
               multiline
               maxLength={200}
