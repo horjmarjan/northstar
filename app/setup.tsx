@@ -223,7 +223,7 @@ export default function SetupScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 120 },
+  content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 120, width: '100%', maxWidth: 760, alignSelf: 'center' },
   logoIcon: { width: logo.setup, height: logo.setup, alignSelf: 'center', marginBottom: spacing.sm },
 
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '700', marginBottom: spacing.xs },

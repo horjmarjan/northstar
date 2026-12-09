@@ -17,7 +17,7 @@ import { addNorthStar, saveMilestones, saveGoals } from '../lib/storage';
 import { NorthStar, Milestone, Goal } from '../lib/types';
 import { colors, gradients, radius, spacing } from '../lib/theme';
 import { API } from '../lib/apiUrl';
-import { getToken } from '../lib/auth';
+import { getToken, clearSession } from '../lib/auth';
 import { Icon } from '../components/Icon';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -138,6 +138,13 @@ export default function OnboardingScreen() {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      {/* Top bar — logout */}
+      <View style={styles.topBar}>
+        <Pressable onPress={() => { clearSession(); router.replace('/login'); }} hitSlop={8}>
+          <Text style={styles.topBarLogout}>Log out</Text>
+        </Pressable>
+      </View>
+
       {/* Progress dots */}
       <View style={styles.dotsRow}>
         {STEPS.map((_, i) => (
@@ -307,12 +314,14 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
 
-  dotsRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingTop: 60, paddingBottom: spacing.md },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingTop: 50 },
+  topBarLogout: { color: colors.muted, fontSize: 13, fontWeight: '700' },
+  dotsRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingTop: spacing.sm, paddingBottom: spacing.md },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.cardBorder },
   dotActive: { width: 24, backgroundColor: colors.primary },
 
   stepWrap: { flex: 1 },
-  stepContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  stepContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, width: '100%', maxWidth: 760, alignSelf: 'center' },
 
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2, marginBottom: spacing.xs },
   stepTitle: { color: colors.text, fontSize: 28, fontWeight: '800', lineHeight: 36, marginBottom: spacing.sm },
@@ -335,7 +344,7 @@ const styles = StyleSheet.create({
 
   compareBlock: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.cardBorder, gap: spacing.sm },
   compareRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  compareArrow: { alignItems: 'center' },
+  compareArrow: { alignItems: 'flex-start' },
   compareArrowText: { color: colors.muted, fontWeight: '700', fontSize: 13 },
   compareTag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, flexShrink: 0, marginTop: 2 },
   tagGoal: { backgroundColor: colors.cardBorder },

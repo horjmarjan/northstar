@@ -3,7 +3,8 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from './Icon';
-import { getMe } from '../lib/account';
+import { getMe, clearProfileCache } from '../lib/account';
+import { clearSession } from '../lib/auth';
 import { colors, radius, spacing } from '../lib/theme';
 
 type Dest = { label: string; route: string; icon: IconName };
@@ -46,6 +47,13 @@ export function AppHeader({ title, showBack }: { title?: string; showBack?: bool
     if (!isActive(pathname, route)) router.push(route as any);
   };
 
+  const logout = () => {
+    setOpen(false);
+    clearSession();
+    clearProfileCache();
+    router.replace('/login');
+  };
+
   return (
     <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.left}>
@@ -76,6 +84,11 @@ export function AppHeader({ title, showBack }: { title?: string; showBack?: bool
               </Pressable>
             );
           })}
+          <View style={styles.drawerDivider} />
+          <Pressable style={styles.row} onPress={logout}>
+            <Icon name="logout" size={20} color={colors.danger} />
+            <Text style={[styles.rowLabel, { color: colors.danger }]}>Log out</Text>
+          </Pressable>
         </View>
       </Modal>
     </View>
@@ -99,6 +112,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8,
   },
   drawerTitle: { color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, textTransform: 'uppercase' },
+  drawerDivider: { height: 1, backgroundColor: colors.cardBorder, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md, borderRadius: radius.md },
   rowActive: { backgroundColor: colors.primaryDim },
   rowLabel: { color: colors.text, fontSize: 15, fontWeight: '600' },
