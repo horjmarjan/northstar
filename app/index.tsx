@@ -39,7 +39,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'plan-polish-2026-12-09';
+const BUILD_VERSION = 'home-layout-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -428,38 +428,7 @@ export default function HomeScreen() {
               <Text style={styles.progressSub}>{doneTasks} of {allTasks.length} tasks complete</Text>
             </View>
 
-            {/* ── Focus Mode ──────────────────────────────────────────────── */}
-            {lockedIn ? (
-              <Pressable style={styles.lockInCardWrapper} onPress={() => router.push('/plan')}>
-                <LinearGradient
-                  colors={gradients.focus}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.lockInCard}
-                >
-                  <Text style={styles.lockInLabel}><Icon name="focus" style={styles.lockInLabel} />  FOCUS MODE</Text>
-                  <Text style={styles.lockInTitle}>{lockedIn.title}</Text>
-                  {lockedIn.description ? (
-                    <Text style={styles.lockInDesc}>{lockedIn.description}</Text>
-                  ) : null}
-                  <View style={styles.lockInRow}>
-                    <Text style={styles.lockInMeta}>
-                      {lockedIn.tasks.filter(t => t.completed).length} of {lockedIn.tasks.length} tasks done
-                      {milestones.length > 1 ? `  ·  ${milestones.length - 1} step${milestones.length > 2 ? 's' : ''} on hold` : ''}
-                    </Text>
-                    <Text style={styles.lockInView}>Go to plan →</Text>
-                  </View>
-                </LinearGradient>
-              </Pressable>
-            ) : (
-              <Pressable style={styles.lockInEmpty} onPress={() => router.push('/plan')}>
-                <Icon name="focus" style={styles.lockInEmptyIcon} />
-                <Text style={styles.lockInEmptyText}>Enter Focus Mode</Text>
-                <Text style={styles.lockInEmptySub}>Zero in on one mini-goal at a time — go to the Action Plan to set your focus</Text>
-              </Pressable>
-            )}
-
-            {/* ── Action buttons ───────────────────────────────────────────── */}
+            {/* ── Action buttons (above Focus Mode) ────────────────────────── */}
             <View style={styles.actions}>
               <Pressable
                 style={[styles.actionBtn, { backgroundColor: tint(accentFor(0)), borderColor: tint(accentFor(0), '44') }]}
@@ -483,6 +452,15 @@ export default function HomeScreen() {
                 <Text style={styles.actionLabel}>Timeline</Text>
               </Pressable>
             </View>
+
+            {/* ── Focus Mode (compact button) ──────────────────────────────── */}
+            <Pressable style={styles.focusBtn} onPress={() => router.push('/plan')}>
+              <Icon name="focus" style={styles.focusBtnIcon} />
+              <Text style={styles.focusBtnText} numberOfLines={1}>
+                {lockedIn ? `Focus: ${lockedIn.title}` : 'Enter Focus Mode'}
+              </Text>
+              <Icon name="forward" style={styles.focusBtnArrow} />
+            </Pressable>
 
             {/* ── Seven Seven Seven reflection ─────────────────────────────── */}
             <Pressable style={styles.sevensCard} onPress={() => router.push('/sevens')}>
@@ -730,6 +708,10 @@ const styles = StyleSheet.create({
   actionBtn: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: colors.cardBorder },
   actionIcon: { fontSize: 24, marginBottom: spacing.xs },
   actionLabel: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  focusBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.primaryDim, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary + '44', paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md, marginTop: spacing.md },
+  focusBtnIcon: { color: colors.primary, fontSize: 16 },
+  focusBtnText: { flex: 1, color: colors.primary, fontSize: 14, fontWeight: '700' },
+  focusBtnArrow: { color: colors.primary, fontSize: 16 },
 
   sevensCard: {
     flexDirection: 'row',
