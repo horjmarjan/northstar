@@ -27,6 +27,7 @@ import {
   deleteNorthStarAndData,
   getGoalImage,
   saveGoalImage,
+  invitePartner,
 } from '../lib/storage';
 import { isLoggedIn, restoreSession, clearSession, getUsername, getToken } from '../lib/auth';
 import { API } from '../lib/apiUrl';
@@ -104,6 +105,9 @@ export default function HomeScreen() {
   const [whyDraft, setWhyDraft] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [goalImage, setGoalImage] = useState<string | null>(null);
+  const [showInvite, setShowInvite] = useState(false);
+  const [inviteUsername, setInviteUsername] = useState('');
+  const [inviting, setInviting] = useState(false);
   const [splashVisible, setSplashVisible] = useState(() => {
     const show = !_splashShown;
     _splashShown = true;
@@ -194,6 +198,21 @@ export default function HomeScreen() {
     setGoalDraft(northStar?.goal ?? '');
     setWhyDraft(northStar?.why ?? '');
     setEditing(true);
+  };
+
+  const submitInvite = async () => {
+    if (!northStar || !inviteUsername.trim()) return;
+    setInviting(true);
+    const result = await invitePartner(northStar.id, inviteUsername.trim());
+    setInviting(false);
+    if (!result.ok) {
+      Alert.alert('Could not share', result.error);
+      return;
+    }
+    setShowInvite(false);
+    setInviteUsername('');
+    Alert.alert('Shared!', `This North Star is now shared with @${inviteUsername.trim().toLowerCase()}.`);
+    loadData();
   };
 
   const saveEdit = async () => {
@@ -343,11 +362,29 @@ export default function HomeScreen() {
             {/* ── North Star card ─────────────────────────────────────────── */}
             <View style={styles.nsCard}>
               <View style={styles.nsCardHeader}>
-                <Text style={styles.nsLabel}>YOUR NORTH STAR</Text>
-                <Pressable style={styles.editBtn} onPress={openEdit}>
-                  <Text style={styles.editBtnText}><Icon name="edit" style={styles.editBtnText} />  Edit</Text>
-                </Pressable>
+                <Text style={styles.nsLabel}>{northStar.shared ? 'SHARED NORTH STAR' : 'YOUR NORTH STAR'}</Text>
+                <View style={styles.nsCardHeaderBtns}>
+                  <Pressable style={styles.editBtn} onPress={() => setShowInvite(true)}>
+                    <Text style={styles.editBtnText}><Icon name="people" style={styles.editBtnText} />  {northStar.shared ? 'Members' : 'Share'}</Text>
+                  </Pressable>
+                  <Pressable style={styles.editBtn} onPress={openEdit}>
+                    <Text style={styles.editBtnText}><Icon name="edit" style={styles.editBtnText} />  Edit</Text>
+                  </Pressable>
+                </View>
               </View>
+
+              {northStar.shared && !!northStar.members?.length && (
+                <View style={styles.membersRow}>
+                  {northStar.members.map(m => (
+                    <View key={m.userId} style={styles.memberChip}>
+                      <View style={styles.memberAvatar}>
+                        <Text style={styles.memberAvatarText}>{m.username.slice(0, 1).toUpperCase()}</Text>
+                      </View>
+                      <Text style={styles.memberName}>@{m.username}{m.role === 'owner' ? ' · owner' : ''}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
 
               <View style={styles.nsGoalRow}>
                 <Pressable style={styles.goalImageContainer} onPress={pickGoalImage}>
@@ -478,6 +515,54 @@ export default function HomeScreen() {
         onClose={() => setShowDatePicker(false)}
       />
 
+      {/* Invite / Members modal */}
+      <Modal visible={showInvite} transparent animationType="slide" onRequestClose={() => setShowInvite(false)}>
+        <Pressable style={styles.overlay} onPress={() => setShowInvite(false)} />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.kvAvoid}>
+          <View style={styles.sheet}>
+            <View style={styles.handle} />
+            <Text style={styles.sheetTitle}>{northStar?.shared ? 'Members' : 'Invite a partner'}</Text>
+
+            {northStar?.shared && !!northStar.members?.length && (
+              <View style={{ marginBottom: spacing.md }}>
+                {northStar.members.map(m => (
+                  <Text key={m.userId} style={styles.sheetLabel}>• @{m.username}{m.role === 'owner' ? '  (owner)' : ''}</Text>
+                ))}
+              </View>
+            )}
+
+            <Text style={styles.sheetLabel}>Partner's username</Text>
+            <TextInput
+              style={styles.sheetInput}
+              value={inviteUsername}
+              onChangeText={setInviteUsername}
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={40}
+              placeholder="their username"
+              placeholderTextColor={colors.muted}
+              autoFocus
+            />
+            <Text style={styles.inviteHint}>
+              They need a NorthStar account with this username. You'll both be able to build and work this plan together.
+            </Text>
+
+            <View style={styles.sheetActions}>
+              <Pressable style={styles.cancelBtn} onPress={() => setShowInvite(false)}>
+                <Text style={styles.cancelText}>Close</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.saveBtn, (!inviteUsername.trim() || inviting) && styles.saveBtnDisabled]}
+                onPress={submitInvite}
+                disabled={!inviteUsername.trim() || inviting}
+              >
+                <Text style={styles.saveText}>{inviting ? 'Sharing…' : 'Share'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
       {/* Edit North Star modal */}
       <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
         <Pressable style={styles.overlay} onPress={() => setEditing(false)} />
@@ -578,6 +663,13 @@ const styles = StyleSheet.create({
   nsLabel: { color: colors.primary, fontSize: 11, fontWeight: '700', letterSpacing: 2 },
   editBtn: { backgroundColor: colors.primaryDim, borderRadius: radius.full, paddingVertical: 4, paddingHorizontal: spacing.sm, borderWidth: 1, borderColor: colors.primary + '44' },
   editBtnText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  nsCardHeaderBtns: { flexDirection: 'row', gap: spacing.xs },
+  membersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  memberChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primaryDim, borderRadius: radius.full, paddingVertical: 3, paddingHorizontal: spacing.sm },
+  memberAvatar: { width: 20, height: 20, borderRadius: radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  memberAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  memberName: { color: colors.primary, fontSize: 12, fontWeight: '600' },
+  inviteHint: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 2, marginBottom: spacing.sm },
 
   nsGoalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.sm },
   goalImageContainer: { flexShrink: 0, width: 72, height: 72, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardBorder },

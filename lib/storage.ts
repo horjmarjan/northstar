@@ -42,7 +42,8 @@ async function setItem(key: string, value: unknown): Promise<void> {
 
 // ─── Multi-North-Star list ─────────────────────────────────────────────────
 
-export async function getNorthStars(): Promise<NorthStar[]> {
+// The user's own (private) North Stars — the list stored under their account.
+async function getPrivateNorthStars(): Promise<NorthStar[]> {
   let list = await getItem<NorthStar[]>('northstar:list');
   if (list !== null) return list;
 
@@ -70,8 +71,56 @@ export async function getNorthStars(): Promise<NorthStar[]> {
   return list;
 }
 
+// The North Stars shared with this user (collaborative goals).
+export async function getSharedNorthStars(): Promise<NorthStar[]> {
+  try {
+    const res = await fetchWithTimeout(`${API}/api/shared-northstars`, { headers: authHeaders() });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return (json.value as NorthStar[]) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// All North Stars the user can see: their private ones + shared ones.
+export async function getNorthStars(): Promise<NorthStar[]> {
+  const [priv, shared] = await Promise.all([getPrivateNorthStars(), getSharedNorthStars()]);
+  const sharedIds = new Set(shared.map(s => s.id));
+  return [...priv.filter(p => !sharedIds.has(p.id)), ...shared];
+}
+
+// Persists only the PRIVATE North Stars to the user's list (shared ones live server-side).
 export async function saveNorthStars(list: NorthStar[]): Promise<void> {
-  await setItem('northstar:list', list);
+  await setItem('northstar:list', list.filter(n => !n.shared));
+}
+
+// Invite a partner (by username) to collaborate on a North Star.
+export async function invitePartner(
+  nsId: string,
+  username: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await fetchWithTimeout(`${API}/api/share/invite`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ nsId, username: username.trim() }),
+    });
+    const json = await res.json();
+    if (!res.ok) return { ok: false, error: json.error || 'Could not share this North Star' };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Could not reach the server' };
+  }
+}
+
+// Leave a shared North Star (owner leaving un-shares it and keeps the data privately).
+export async function leaveSharedNorthStar(nsId: string): Promise<void> {
+  await fetchWithTimeout(`${API}/api/share/leave`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ nsId }),
+  });
 }
 
 export async function getActiveNorthStarId(): Promise<string | null> {
@@ -96,12 +145,21 @@ export async function getNorthStar(): Promise<NorthStar | null> {
   return list.find(ns => ns.id === activeId) ?? list[0];
 }
 
-// Upsert a NorthStar into the list (adds if new id, updates if exists)
+// Upsert a NorthStar. Shared goals update the server-side shared meta; private
+// goals update the user's own list.
 export async function saveNorthStar(ns: NorthStar): Promise<void> {
-  const list = await getNorthStars();
+  if (ns.shared) {
+    await fetchWithTimeout(`${API}/api/shared/${encodeURIComponent(ns.id)}/meta`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ value: ns }),
+    });
+    return;
+  }
+  const list = await getPrivateNorthStars();
   const idx = list.findIndex(n => n.id === ns.id);
   if (idx >= 0) list[idx] = ns; else list.push(ns);
-  await saveNorthStars(list);
+  await setItem('northstar:list', list);
 }
 
 // Add a brand-new NorthStar and make it active
@@ -164,18 +222,26 @@ export async function saveSevens(data: SevenSevenSeven): Promise<void> {
 // ─── Delete a North Star and its associated data ───────────────────────────
 
 // Removes the NS from the list, clears its keyed data, returns the next active id (or null).
+// A shared North Star is left (not deleted) so the other members keep it.
 export async function deleteNorthStarAndData(nsId: string): Promise<string | null> {
-  const list = await getNorthStars();
-  const remaining = list.filter(n => n.id !== nsId);
+  const [privList, shared] = await Promise.all([getPrivateNorthStars(), getSharedNorthStars()]);
+  const isShared = shared.some(s => s.id === nsId);
+
+  if (isShared) {
+    await leaveSharedNorthStar(nsId);
+  } else {
+    await Promise.all([
+      setItem('northstar:list', privList.filter(n => n.id !== nsId)),
+      setItem(`northstar:milestones:${nsId}`, null),
+      setItem(`northstar:goals:${nsId}`, null),
+      setItem(`northstar:supporters:${nsId}`, null),
+      setItem(`northstar:goalImage:${nsId}`, null),
+    ]);
+  }
+
+  const remaining = (await getNorthStars()).filter(n => n.id !== nsId);
   const nextId = remaining[0]?.id ?? null;
-  await Promise.all([
-    saveNorthStars(remaining),
-    setItem('northstar:activeId', nextId),
-    setItem(`northstar:milestones:${nsId}`, null),
-    setItem(`northstar:goals:${nsId}`, null),
-    setItem(`northstar:supporters:${nsId}`, null),
-    setItem(`northstar:goalImage:${nsId}`, null),
-  ]);
+  await setItem('northstar:activeId', nextId);
   return nextId;
 }
 
