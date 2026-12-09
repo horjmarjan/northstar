@@ -123,6 +123,53 @@ export async function leaveSharedNorthStar(nsId: string): Promise<void> {
   });
 }
 
+// Create a shareable invite-link token for a North Star.
+export async function createInviteLink(
+  nsId: string,
+): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetchWithTimeout(`${API}/api/share/create-invite`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ nsId }),
+    });
+    const json = await res.json();
+    if (!res.ok) return { ok: false, error: json.error || 'Could not create an invite link' };
+    return { ok: true, token: json.token };
+  } catch {
+    return { ok: false, error: 'Could not reach the server' };
+  }
+}
+
+// Public: info about an invite (goal + inviter) to show on the join screen.
+export async function getInviteInfo(token: string): Promise<{ goal: string; invitedByName: string } | null> {
+  try {
+    const res = await fetchWithTimeout(`${API}/api/invite/${encodeURIComponent(token)}`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+// Redeem an invite link — joins the current user to the shared North Star.
+export async function redeemInvite(
+  token: string,
+): Promise<{ ok: true; nsId: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetchWithTimeout(`${API}/api/share/redeem-invite`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ token }),
+    });
+    const json = await res.json();
+    if (!res.ok) return { ok: false, error: json.error || 'Could not join this North Star' };
+    return { ok: true, nsId: json.nsId };
+  } catch {
+    return { ok: false, error: 'Could not reach the server' };
+  }
+}
+
 export async function getActiveNorthStarId(): Promise<string | null> {
   const id = await getItem<string>('northstar:activeId');
   if (id) return id;

@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -28,6 +29,7 @@ import {
   getGoalImage,
   saveGoalImage,
   invitePartner,
+  createInviteLink,
   getPrimaryNorthStarId,
   setPrimaryNorthStarId,
 } from '../lib/storage';
@@ -39,7 +41,7 @@ import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
-const BUILD_VERSION = 'goals-ns-split-2026-12-09';
+const BUILD_VERSION = 'invite-link-2026-12-09';
 
 function confirmReset(onConfirm: () => void) {
   if (Platform.OS === 'web') {
@@ -185,6 +187,37 @@ export default function HomeScreen() {
   const makeNorthStar = async (id: string) => {
     setPrimaryId(id);
     await setPrimaryNorthStarId(id);
+  };
+
+  const shareInviteLink = async () => {
+    if (!northStar) return;
+    setInviting(true);
+    const result = await createInviteLink(northStar.id);
+    setInviting(false);
+    if (!result.ok) { Alert.alert('Could not create link', result.error); return; }
+    const origin = (typeof window !== 'undefined' && window.location?.origin)
+      ? window.location.origin
+      : API;
+    const link = `${origin}/join?invite=${result.token}`;
+    const message = `Join me on "${northStar.goal}" in NorthStar: ${link}`;
+    setShowInvite(false);
+    try {
+      if (Platform.OS === 'web') {
+        const nav: any = typeof navigator !== 'undefined' ? navigator : null;
+        if (nav?.share) {
+          await nav.share({ title: 'Join my North Star', text: message, url: link });
+        } else if (nav?.clipboard?.writeText) {
+          await nav.clipboard.writeText(link);
+          Alert.alert('Link copied', 'Invite link copied — paste it into a text or email to your partner.');
+        } else {
+          Alert.alert('Invite link', link);
+        }
+      } else {
+        await Share.share({ message });
+      }
+    } catch {
+      Alert.alert('Invite link', link);
+    }
   };
 
   const submitInvite = async () => {
@@ -536,6 +569,20 @@ export default function HomeScreen() {
                 <Text style={styles.saveText}>{inviting ? 'Sharing…' : 'Share'}</Text>
               </Pressable>
             </View>
+
+            <View style={styles.inviteOrRow}>
+              <View style={styles.inviteOrLine} />
+              <Text style={styles.inviteOrText}>or</Text>
+              <View style={styles.inviteOrLine} />
+            </View>
+
+            <Pressable style={styles.inviteLinkBtn} onPress={shareInviteLink} disabled={inviting}>
+              <Icon name="supporters" style={styles.inviteLinkIcon} />
+              <Text style={styles.inviteLinkText}>Invite by text or email (send a link)</Text>
+            </Pressable>
+            <Text style={styles.inviteHint}>
+              Don't know their username? Send a link — they tap it, create an account, and join automatically.
+            </Text>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -654,6 +701,12 @@ const styles = StyleSheet.create({
   memberAvatarText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   memberName: { color: colors.primary, fontSize: 12, fontWeight: '600' },
   inviteHint: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 2, marginBottom: spacing.sm },
+  inviteOrRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.md },
+  inviteOrLine: { flex: 1, height: 1, backgroundColor: colors.cardBorder },
+  inviteOrText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
+  inviteLinkBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.primaryDim, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary + '44', paddingVertical: spacing.md, marginBottom: spacing.xs },
+  inviteLinkIcon: { color: colors.primary, fontSize: 16 },
+  inviteLinkText: { color: colors.primary, fontSize: 14, fontWeight: '700' },
   makeNsBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: spacing.sm, backgroundColor: colors.primaryDim, borderRadius: radius.full, paddingVertical: 6, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.primary + '44' },
   makeNsIcon: { color: colors.primary, fontSize: 13 },
   makeNsText: { color: colors.primary, fontSize: 13, fontWeight: '700' },

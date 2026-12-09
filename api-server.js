@@ -91,6 +91,41 @@ function parsePerNsKey(key) {
   const m = key.match(/^northstar:(milestones|goals|supporters|goalImage):(.+)$/);
   return m ? { sub: m[1], nsId: m[2] } : null;
 }
+// Ensure a North Star lives in the shared space. If it's already shared, returns
+// its members. If it's private and owned by uid, migrates it and returns [owner].
+// Returns null when uid doesn't own the (private) North Star.
+async function ensureSharedNS(uid, nsId, users) {
+  const existing = await getMembers(nsId);
+  if (existing) return existing;
+  const list = (await getUserData(uid, 'northstar:list')) || [];
+  const ns = list.find(n => n.id === nsId);
+  if (!ns) return null;
+  const [ms, goals, sup, img] = await Promise.all([
+    getUserData(uid, `northstar:milestones:${nsId}`),
+    getUserData(uid, `northstar:goals:${nsId}`),
+    getUserData(uid, `northstar:supporters:${nsId}`),
+    getUserData(uid, `northstar:goalImage:${nsId}`),
+  ]);
+  const members = [{ userId: uid, username: users[uid]?.username || 'owner', role: 'owner' }];
+  await Promise.all([
+    setSharedData(nsId, 'meta', { ...ns, shared: true, ownerId: uid }),
+    setSharedData(nsId, 'milestones', ms),
+    setSharedData(nsId, 'goals', goals),
+    setSharedData(nsId, 'supporters', sup),
+    setSharedData(nsId, 'goalImage', img),
+  ]);
+  const pruned = list.filter(n => n.id !== nsId);
+  await Promise.all([
+    setUserData(uid, 'northstar:list', pruned),
+    addUserSharedNs(uid, nsId),
+    setUserData(uid, `northstar:milestones:${nsId}`, null),
+    setUserData(uid, `northstar:goals:${nsId}`, null),
+    setUserData(uid, `northstar:supporters:${nsId}`, null),
+    setUserData(uid, `northstar:goalImage:${nsId}`, null),
+  ]);
+  await setMembers(nsId, members);
+  return members;
+}
 
 // CORS — must be before all routes
 app.use((req, res, next) => {
@@ -309,6 +344,62 @@ app.post('/api/share/invite', requireAuth, async (req, res) => {
   await setSharedData(nsId, 'meta', { ...meta, shared: true, members });
 
   res.json({ status: 'shared', members });
+});
+
+// Create a shareable invite-link token for a North Star (text/email to anyone).
+app.post('/api/share/create-invite', requireAuth, async (req, res) => {
+  const uid = req.user.id;
+  const { nsId } = req.body || {};
+  if (!nsId) return res.status(400).json({ error: 'nsId is required' });
+  const { users } = await readAuth();
+  let members = await getMembers(nsId);
+  if (members) {
+    if (!isMember(members, uid)) return res.status(403).json({ error: 'Not a member of this North Star' });
+  } else {
+    members = await ensureSharedNS(uid, nsId, users);
+    if (!members) return res.status(403).json({ error: 'You can only share your own North Star' });
+  }
+  const token = crypto.randomBytes(16).toString('hex');
+  const meta = await getSharedData(nsId, 'meta');
+  const invite = {
+    nsId, invitedBy: uid,
+    invitedByName: users[uid]?.username || req.user.username,
+    goal: meta?.goal || '',
+    createdAt: new Date().toISOString(),
+  };
+  const THIRTY_DAYS = 30 * 24 * 60 * 60;
+  await redis.set(`invite:${token}`, JSON.stringify(invite), 'EX', THIRTY_DAYS);
+  res.json({ token });
+});
+
+// Public: look up invite info to show on the join screen (no auth).
+app.get('/api/invite/:token', async (req, res) => {
+  const raw = await redis.get(`invite:${req.params.token}`);
+  if (!raw) return res.status(404).json({ error: 'This invite link is invalid or has expired' });
+  const inv = JSON.parse(raw);
+  res.json({ goal: inv.goal, invitedByName: inv.invitedByName });
+});
+
+// Redeem an invite link: add the current user as a member of the North Star.
+app.post('/api/share/redeem-invite', requireAuth, async (req, res) => {
+  const uid = req.user.id;
+  const { token } = req.body || {};
+  if (!token) return res.status(400).json({ error: 'token is required' });
+  const raw = await redis.get(`invite:${token}`);
+  if (!raw) return res.status(404).json({ error: 'This invite link is invalid or has expired' });
+  const inv = JSON.parse(raw);
+  const nsId = inv.nsId;
+  const members = await getMembers(nsId);
+  if (!members) return res.status(404).json({ error: 'That North Star no longer exists' });
+  if (!members.some(m => m.userId === uid)) {
+    const { users } = await readAuth();
+    members.push({ userId: uid, username: users[uid]?.username || req.user.username, role: 'partner' });
+    await setMembers(nsId, members);
+    const meta = (await getSharedData(nsId, 'meta')) || {};
+    await setSharedData(nsId, 'meta', { ...meta, shared: true, members });
+  }
+  await addUserSharedNs(uid, nsId);
+  res.json({ status: 'joined', nsId });
 });
 
 // Update a shared North Star's editable meta (goal text, why, target date, focus).

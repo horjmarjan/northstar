@@ -23,6 +23,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index"      options={{ header: menuHeader }} />
         <Stack.Screen name="login"      options={{ headerShown: false }} />
+        <Stack.Screen name="join"       options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="setup"      options={{ title: 'Set Your North Star', headerBackTitle: 'Back' }} />
         <Stack.Screen name="plan"       options={{ title: 'Action Plan',       header: menuHeader }} />
