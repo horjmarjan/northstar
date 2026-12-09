@@ -1,3 +1,9 @@
+export interface Member {
+  userId: string;
+  username: string;
+  role: 'owner' | 'partner';
+}
+
 export interface NorthStar {
   id: string;
   goal: string;
@@ -5,6 +11,10 @@ export interface NorthStar {
   createdAt: string;
   targetDate?: string;
   lockedInMilestoneId?: string;
+  // Collaboration — present only on shared North Stars
+  shared?: boolean;
+  ownerId?: string;
+  members?: Member[];
 }
 
 export interface Goal {
@@ -20,6 +30,9 @@ export interface Task {
   title: string;
   completed: boolean;
   order: number;
+  // Collaboration — who this task is assigned to (a member's userId), if anyone
+  assigneeId?: string;
+  assigneeName?: string;
 }
 
 export interface SubGoal {
