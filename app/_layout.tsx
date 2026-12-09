@@ -1,6 +1,12 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '../lib/theme';
+import { AppHeader } from '../components/AppMenu';
+
+// Custom master header (brand/back + title + hamburger menu) for navigable screens.
+const menuHeader = ({ navigation, options }: any) => (
+  <AppHeader title={options.title} showBack={navigation.canGoBack?.() ?? false} />
+);
 
 export default function RootLayout() {
   return (
@@ -15,15 +21,15 @@ export default function RootLayout() {
           headerShadowVisible: false,
         }}
       >
-        <Stack.Screen name="index"      options={{ headerShown: false }} />
+        <Stack.Screen name="index"      options={{ header: menuHeader }} />
         <Stack.Screen name="login"      options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="setup"      options={{ title: 'Set Your North Star', headerBackTitle: 'Back' }} />
-        <Stack.Screen name="plan"       options={{ title: 'Action Plan',         headerBackTitle: 'Back' }} />
-        <Stack.Screen name="supporters" options={{ title: 'Your Support Circle', headerBackTitle: 'Back' }} />
-        <Stack.Screen name="timeline"   options={{ title: 'Timeline',            headerBackTitle: 'Back' }} />
-        <Stack.Screen name="sevens"     options={{ title: 'Seven Seven Seven',   headerBackTitle: 'Back' }} />
-        <Stack.Screen name="milestone"  options={{ headerShown: false }} />
+        <Stack.Screen name="plan"       options={{ title: 'Action Plan',       header: menuHeader }} />
+        <Stack.Screen name="supporters" options={{ title: 'Supporters',        header: menuHeader }} />
+        <Stack.Screen name="timeline"   options={{ title: 'Timeline',          header: menuHeader }} />
+        <Stack.Screen name="sevens"     options={{ title: 'Seven Seven Seven', header: menuHeader }} />
+        <Stack.Screen name="milestone"  options={{ title: 'Milestone',         header: menuHeader }} />
       </Stack>
     </>
   );

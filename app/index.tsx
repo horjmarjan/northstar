@@ -35,10 +35,6 @@ import { NorthStar, Milestone } from '../lib/types';
 import { colors, gradients, spacing, radius, logo, accentFor, tint } from '../lib/theme';
 import { DatePickerModal } from '../components/DatePickerModal';
 import { Icon } from '../components/Icon';
-import { AppMenu } from '../components/AppMenu';
-
-// Nav style to compare: 'bar' (menu bar across top) or 'hamburger' (top-right menu).
-const NAV_VARIANT: 'bar' | 'hamburger' = 'bar';
 
 // Bump this whenever a deploy goes out so we can verify which build each platform runs.
 const BUILD_VERSION = 'visual-refresh-2026-11-27';
@@ -332,7 +328,6 @@ export default function HomeScreen() {
 
   return (
     <>
-      {northStar && <AppMenu variant={NAV_VARIANT} />}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {northStar ? (
           <>
@@ -633,7 +628,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.lg, paddingTop: spacing.xxl + spacing.xl },
+  content: { padding: spacing.lg, paddingTop: spacing.lg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   logoSpin: { width: logo.loading, height: logo.loading, opacity: 0.8 },
 
