@@ -143,6 +143,11 @@ async function ensureSharedNS(uid, nsId, users) {
   return members;
 }
 
+// ── WhatsApp updates to everyone on a shared North Star (see notify.js) ──
+const notify = require('./notify')({
+  redis, readAuth, writeAuth, requireAuth: (...a) => requireAuth(...a), isAdmin, getMembers, getSharedData,
+});
+
 // CORS — must be before all routes
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -154,6 +159,7 @@ app.use((req, res, next) => {
 
 // ── Health check ──────────────────────────────────────────────────────────
 app.get('/', (req, res) => res.json({ status: 'ok', app: 'NorthStar API' }));
+app.use('/api/notify', notify.router);
 
 // ── Password helpers ───────────────────────────────────────────────────────
 function hashPassword(password, salt) {
@@ -355,7 +361,9 @@ app.post('/api/storage/:key', requireAuth, async (req, res) => {
     const members = await getMembers(perNs.nsId);
     if (members) {
       if (!isMember(members, uid)) return res.status(403).json({ error: 'Not a member of this North Star' });
+      const before = await getSharedData(perNs.nsId, perNs.sub);
       await redis.set(`shared:${perNs.nsId}:${perNs.sub}`, JSON.stringify(req.body.value));
+      notify.track(req.user, perNs.nsId, perNs.sub, before, req.body.value);
       return res.json({ ok: true });
     }
   }
@@ -503,7 +511,9 @@ app.post('/api/shared/:nsId/meta', requireAuth, async (req, res) => {
   if (!isMember(members, uid)) return res.status(403).json({ error: 'Not a member' });
   const incoming = req.body.value || {};
   const meta = (await getSharedData(nsId, 'meta')) || {};
-  await setSharedData(nsId, 'meta', { ...meta, ...incoming, shared: true, ownerId: meta.ownerId, members });
+  const next = { ...meta, ...incoming, shared: true, ownerId: meta.ownerId, members };
+  await setSharedData(nsId, 'meta', next);
+  notify.track(req.user, nsId, 'meta', meta, next);
   res.json({ status: 'ok' });
 });
 
@@ -699,4 +709,7 @@ Remind them of their next step and encourage them to take one action today.`,
 });
 
 const PORT = process.env.PORT || 3001;
-app.listen(PORT, '0.0.0.0', () => console.log(`NorthStar API running on port ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`NorthStar API running on port ${PORT}`);
+  notify.start();
+});
